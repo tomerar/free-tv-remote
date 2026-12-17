@@ -28,6 +28,7 @@ dependencyResolutionManagement {
 
 rootProject.name = "free-tv-remote"
 
+include(":remote-core")
 include(":protocol")
 include(":protocol-samsung")
 include(":app")

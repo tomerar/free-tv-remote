@@ -18,6 +18,7 @@ kotlin {
 }
 
 dependencies {
+    api(project(":remote-core"))
     api(libs.okhttp)
     api(libs.coroutines.core)
     implementation(libs.serialization.json)

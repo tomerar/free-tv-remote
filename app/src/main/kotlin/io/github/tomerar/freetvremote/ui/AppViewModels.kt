@@ -5,6 +5,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import io.github.tomerar.freetvremote.AppContainer
 import io.github.tomerar.freetvremote.R
+import io.github.tomerar.freetvremote.core.ConnectionState
+import io.github.tomerar.freetvremote.core.TvState
 import io.github.tomerar.freetvremote.data.AppSettings
 import io.github.tomerar.freetvremote.data.AppShortcut
 import io.github.tomerar.freetvremote.data.SavedTv
@@ -14,8 +16,6 @@ import io.github.tomerar.freetvremote.discovery.DiscoveredTv
 import io.github.tomerar.freetvremote.discovery.KnownTvAction
 import io.github.tomerar.freetvremote.discovery.TvDiscovery
 import io.github.tomerar.freetvremote.discovery.matchKnownTvs
-import io.github.tomerar.freetvremote.protocol.remote.ConnectionState
-import io.github.tomerar.freetvremote.protocol.remote.TvState
 import io.github.tomerar.freetvremote.protocol.remote.confirmPinnedTv
 import io.github.tomerar.freetvremote.remote.KeyGestures
 import io.github.tomerar.freetvremote.remote.KeyboardDraftController

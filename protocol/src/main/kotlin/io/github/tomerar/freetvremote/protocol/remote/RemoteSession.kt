@@ -1,5 +1,11 @@
 package io.github.tomerar.freetvremote.protocol.remote
 
+import io.github.tomerar.freetvremote.core.Capabilities
+import io.github.tomerar.freetvremote.core.ConnectionState
+import io.github.tomerar.freetvremote.core.FailureReason
+import io.github.tomerar.freetvremote.core.KeyDirection
+import io.github.tomerar.freetvremote.core.TvRemote
+import io.github.tomerar.freetvremote.core.TvState
 import io.github.tomerar.freetvremote.protocol.MessageFraming
 import io.github.tomerar.freetvremote.protocol.blockingIo
 import io.github.tomerar.freetvremote.protocol.closeOffThread
@@ -46,7 +52,6 @@ internal interface SessionTestHooks {
  * link drops and publishes [connectionState] and [tvState]. It lives in the
  * [scope] it is given (never in UI code) and survives until [stop] is called.
  */
-
 public class RemoteSession(
     private val scope: CoroutineScope,
     private val host: String,
@@ -56,7 +61,7 @@ public class RemoteSession(
     /** Receives short, non-sensitive notes (never message contents) for the app's diagnostics log. */
     private val log: (String) -> Unit = {},
     private val clock: () -> Long = System::currentTimeMillis,
-) {
+) : TvRemote {
     private val _connectionState = MutableStateFlow<ConnectionState>(ConnectionState.Idle)
     private val _tvState = MutableStateFlow(TvState())
     private val writeLock = Any()
@@ -99,14 +104,17 @@ public class RemoteSession(
         java.util.concurrent.ConcurrentHashMap
             .newKeySet<String>()
 
-    public val connectionState: StateFlow<ConnectionState> = _connectionState.asStateFlow()
+    override val connectionState: StateFlow<ConnectionState> = _connectionState.asStateFlow()
 
     /** When the current connection became usable (epoch milliseconds), or `null` while not connected. */
-    public val connectedSince: StateFlow<Long?> = _connectedSince.asStateFlow()
-    public val tvState: StateFlow<TvState> = _tvState.asStateFlow()
+    override val connectedSince: StateFlow<Long?> = _connectedSince.asStateFlow()
+    override val tvState: StateFlow<TvState> = _tvState.asStateFlow()
+
+    /** Android TV does everything the app offers. */
+    override val capabilities: Capabilities = Capabilities()
 
     /** Starts connecting (and staying connected). Idempotent while a session is running. */
-    public fun start() {
+    override fun start() {
         synchronized(lock) {
             if (job?.isActive == true) return
             val gen = ++generation
@@ -116,7 +124,7 @@ public class RemoteSession(
     }
 
     /** Disconnects and stops reconnecting. The session can be [start]ed again at once. */
-    public fun stop() {
+    override fun stop() {
         synchronized(lock) {
             generation++ // everything still running belongs to an older generation from here on
             job?.cancel()
@@ -147,19 +155,22 @@ public class RemoteSession(
     public suspend fun sendKey(code: Int, direction: RemoteDirection): Boolean =
         send(RemoteMessages.key(code, direction))
 
-    /** A normal tap of [code]. */
-    public suspend fun pressKey(code: Int): Boolean = sendKey(code, RemoteDirection.SHORT)
-
-    /** Presses [code] and holds it until [keyUp]; the TV generates the long-press / auto-repeat itself. */
-    public suspend fun keyDown(code: Int): Boolean = sendKey(code, RemoteDirection.START_LONG)
-
-    public suspend fun keyUp(code: Int): Boolean = sendKey(code, RemoteDirection.END_LONG)
+    /** A tap, or the start / end of a hold; on a hold the TV generates the long-press / auto-repeat itself. */
+    override suspend fun sendKey(code: Int, direction: KeyDirection): Boolean =
+        sendKey(
+            code,
+            when (direction) {
+                KeyDirection.SHORT -> RemoteDirection.SHORT
+                KeyDirection.START_LONG -> RemoteDirection.START_LONG
+                KeyDirection.END_LONG -> RemoteDirection.END_LONG
+            },
+        )
 
     /** Opens a deep link / app link on the TV (e.g. `https://www.netflix.com/`). */
-    public suspend fun launchApp(link: String): Boolean = send(RemoteMessages.appLink(link))
+    override suspend fun launchApp(target: String): Boolean = send(RemoteMessages.appLink(target))
 
     /** Types [text] into the TV's focused text field. */
-    public suspend fun sendText(text: String): Boolean {
+    override suspend fun sendText(text: String): Boolean {
         if (text.isEmpty()) return true
         return send(RemoteMessages.text(text, imeCounter, fieldCounter))
     }

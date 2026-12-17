@@ -1,10 +1,10 @@
 package io.github.tomerar.freetvremote.protocol
 
+import io.github.tomerar.freetvremote.core.KeyCodes
 import io.github.tomerar.freetvremote.protocol.proto.PairingMessage
 import io.github.tomerar.freetvremote.protocol.proto.PairingRequest
 import io.github.tomerar.freetvremote.protocol.proto.RemoteDirection
 import io.github.tomerar.freetvremote.protocol.proto.RemoteMessage
-import io.github.tomerar.freetvremote.protocol.remote.KeyCodes
 import io.github.tomerar.freetvremote.protocol.remote.RemoteMessages
 import io.github.tomerar.freetvremote.protocol.remote.RemoteSessionConfig
 import okio.ByteString.Companion.decodeHex

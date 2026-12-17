@@ -46,9 +46,9 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import io.github.tomerar.freetvremote.R
-import io.github.tomerar.freetvremote.protocol.remote.ConnectionState
-import io.github.tomerar.freetvremote.protocol.remote.FailureReason
-import io.github.tomerar.freetvremote.protocol.remote.TvState
+import io.github.tomerar.freetvremote.core.ConnectionState
+import io.github.tomerar.freetvremote.core.FailureReason
+import io.github.tomerar.freetvremote.core.TvState
 import io.github.tomerar.freetvremote.ui.AppName
 import io.github.tomerar.freetvremote.ui.LocalNetworkPermission
 import io.github.tomerar.freetvremote.ui.RemoteUiState

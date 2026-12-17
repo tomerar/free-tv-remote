@@ -14,11 +14,11 @@ import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.unit.dp
+import io.github.tomerar.freetvremote.core.ConnectionState
+import io.github.tomerar.freetvremote.core.TvState
 import io.github.tomerar.freetvremote.data.AppShortcut
 import io.github.tomerar.freetvremote.data.SavedTv
 import io.github.tomerar.freetvremote.data.ThemeMode
-import io.github.tomerar.freetvremote.protocol.remote.ConnectionState
-import io.github.tomerar.freetvremote.protocol.remote.TvState
 import io.github.tomerar.freetvremote.remote.KeyGestures
 import io.github.tomerar.freetvremote.remote.KeySender
 import io.github.tomerar.freetvremote.ui.screens.RemoteActions

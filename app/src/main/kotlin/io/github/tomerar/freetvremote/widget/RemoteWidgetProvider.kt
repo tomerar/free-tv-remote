@@ -10,7 +10,7 @@ import android.widget.RemoteViews
 import android.widget.Toast
 import io.github.tomerar.freetvremote.FreeTvRemoteApp
 import io.github.tomerar.freetvremote.R
-import io.github.tomerar.freetvremote.protocol.remote.KeyCodes
+import io.github.tomerar.freetvremote.core.KeyCodes
 import kotlinx.coroutines.launch
 
 /** Home-screen widget: power, volume down/up and mute for the last used TV. */

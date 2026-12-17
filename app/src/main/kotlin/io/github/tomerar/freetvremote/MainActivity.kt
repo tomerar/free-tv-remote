@@ -18,8 +18,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.lifecycleScope
+import io.github.tomerar.freetvremote.core.KeyCodes
 import io.github.tomerar.freetvremote.data.AppSettings
-import io.github.tomerar.freetvremote.protocol.remote.KeyCodes
 import io.github.tomerar.freetvremote.ui.AppNav
 import io.github.tomerar.freetvremote.ui.LocalAppContainer
 import io.github.tomerar.freetvremote.ui.theme.FreeTvRemoteTheme

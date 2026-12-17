@@ -1,7 +1,7 @@
 package io.github.tomerar.freetvremote.ui
 
 import androidx.annotation.StringRes
-import io.github.tomerar.freetvremote.protocol.remote.TvState
+import io.github.tomerar.freetvremote.core.TvState
 
 /** How the foreground app of the TV is shown: its own name if the TV sent one, else a known name, else the raw id. */
 sealed interface AppName {

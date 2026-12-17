@@ -37,7 +37,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.tomerar.freetvremote.R
-import io.github.tomerar.freetvremote.protocol.remote.KeyCodes
+import io.github.tomerar.freetvremote.core.KeyCodes
 import io.github.tomerar.freetvremote.remote.KeyboardDraftController
 import io.github.tomerar.freetvremote.remote.KeyboardStatus
 

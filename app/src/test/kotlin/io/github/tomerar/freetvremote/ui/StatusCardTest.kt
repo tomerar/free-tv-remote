@@ -6,11 +6,11 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.unit.dp
+import io.github.tomerar.freetvremote.core.ConnectionState
+import io.github.tomerar.freetvremote.core.FailureReason
+import io.github.tomerar.freetvremote.core.TvState
 import io.github.tomerar.freetvremote.data.SavedTv
 import io.github.tomerar.freetvremote.data.ThemeMode
-import io.github.tomerar.freetvremote.protocol.remote.ConnectionState
-import io.github.tomerar.freetvremote.protocol.remote.FailureReason
-import io.github.tomerar.freetvremote.protocol.remote.TvState
 import io.github.tomerar.freetvremote.ui.screens.StatusCard
 import io.github.tomerar.freetvremote.ui.theme.FreeTvRemoteTheme
 import org.junit.Assert.assertEquals

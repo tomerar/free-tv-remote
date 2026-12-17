@@ -1,11 +1,11 @@
 package io.github.tomerar.freetvremote.protocol
 
+import io.github.tomerar.freetvremote.core.ConnectionState
+import io.github.tomerar.freetvremote.core.FailureReason
+import io.github.tomerar.freetvremote.core.KeyCodes
 import io.github.tomerar.freetvremote.protocol.pairing.PairingClient
 import io.github.tomerar.freetvremote.protocol.pairing.PairingException
 import io.github.tomerar.freetvremote.protocol.proto.RemoteDirection
-import io.github.tomerar.freetvremote.protocol.remote.ConnectionState
-import io.github.tomerar.freetvremote.protocol.remote.FailureReason
-import io.github.tomerar.freetvremote.protocol.remote.KeyCodes
 import io.github.tomerar.freetvremote.protocol.remote.RemoteSession
 import io.github.tomerar.freetvremote.protocol.remote.RemoteSessionConfig
 import io.github.tomerar.freetvremote.protocol.testing.FakeTv

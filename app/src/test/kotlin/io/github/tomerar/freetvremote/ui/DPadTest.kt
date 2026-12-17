@@ -12,8 +12,8 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.unit.LayoutDirection
+import io.github.tomerar.freetvremote.core.KeyCodes
 import io.github.tomerar.freetvremote.data.ThemeMode
-import io.github.tomerar.freetvremote.protocol.remote.KeyCodes
 import io.github.tomerar.freetvremote.remote.GestureTiming
 import io.github.tomerar.freetvremote.remote.KeyGestures
 import io.github.tomerar.freetvremote.remote.KeySender
@@ -139,7 +139,7 @@ class DPadTest {
                         RemoteControlsPanel(
                             gestures,
                             rememberHaptics(false),
-                            io.github.tomerar.freetvremote.protocol.remote
+                            io.github.tomerar.freetvremote.core
                                 .TvState(),
                         ) {}
                     }

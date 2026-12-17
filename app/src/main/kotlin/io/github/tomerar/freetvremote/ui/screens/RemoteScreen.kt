@@ -94,9 +94,9 @@ import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import io.github.tomerar.freetvremote.R
+import io.github.tomerar.freetvremote.core.KeyCodes
+import io.github.tomerar.freetvremote.core.TvState
 import io.github.tomerar.freetvremote.data.AppShortcut
-import io.github.tomerar.freetvremote.protocol.remote.KeyCodes
-import io.github.tomerar.freetvremote.protocol.remote.TvState
 import io.github.tomerar.freetvremote.remote.KeyBehavior
 import io.github.tomerar.freetvremote.remote.KeyGestures
 import io.github.tomerar.freetvremote.timer.SleepTimer

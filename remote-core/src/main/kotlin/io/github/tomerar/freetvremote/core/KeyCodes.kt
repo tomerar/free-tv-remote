@@ -1,6 +1,9 @@
-package io.github.tomerar.freetvremote.protocol.remote
+package io.github.tomerar.freetvremote.core
 
-/** Android `KeyEvent` key codes understood by Android TV. */
+/**
+ * Android `KeyEvent` key codes: the key vocabulary of the whole app. Android TV understands them as they are; other
+ * platforms map them to their own keys (for example Samsung `KEY_*` names).
+ */
 public object KeyCodes {
     public const val HOME: Int = 3
     public const val BACK: Int = 4

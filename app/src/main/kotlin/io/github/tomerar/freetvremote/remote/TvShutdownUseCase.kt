@@ -1,11 +1,11 @@
 package io.github.tomerar.freetvremote.remote
 
+import io.github.tomerar.freetvremote.core.ConnectionState
+import io.github.tomerar.freetvremote.core.KeyCodes
+import io.github.tomerar.freetvremote.core.TvRemote
+import io.github.tomerar.freetvremote.core.TvState
 import io.github.tomerar.freetvremote.data.SavedTv
 import io.github.tomerar.freetvremote.data.TvRepository
-import io.github.tomerar.freetvremote.protocol.remote.ConnectionState
-import io.github.tomerar.freetvremote.protocol.remote.KeyCodes
-import io.github.tomerar.freetvremote.protocol.remote.RemoteSession
-import io.github.tomerar.freetvremote.protocol.remote.TvState
 import io.github.tomerar.freetvremote.timer.SleepOutcome
 import io.github.tomerar.freetvremote.timer.TvShutdown
 import kotlinx.coroutines.CoroutineScope
@@ -84,7 +84,7 @@ class TvShutdownUseCase(
         return if (off != null) SleepOutcome.TURNED_OFF else SleepOutcome.SENT
     }
 
-    private suspend fun createOrNull(tv: SavedTv): RemoteSession? =
+    private suspend fun createOrNull(tv: SavedTv): TvRemote? =
         try {
             factory.create(scope, tv)
         } catch (e: IOException) {

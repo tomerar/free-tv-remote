@@ -40,7 +40,7 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.github.tomerar.freetvremote.R
-import io.github.tomerar.freetvremote.protocol.remote.KeyCodes
+import io.github.tomerar.freetvremote.core.KeyCodes
 import io.github.tomerar.freetvremote.remote.KeyBehavior
 import io.github.tomerar.freetvremote.remote.KeyGestures
 import io.github.tomerar.freetvremote.ui.Haptics

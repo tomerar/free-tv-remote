@@ -1,5 +1,7 @@
 package io.github.tomerar.freetvremote.protocol.remote
 
+import io.github.tomerar.freetvremote.core.ConnectionState
+import io.github.tomerar.freetvremote.core.TvState
 import io.github.tomerar.freetvremote.protocol.pairing.PairingClient
 import io.github.tomerar.freetvremote.protocol.testing.FakeTv
 import io.github.tomerar.freetvremote.protocol.tls.ClientIdentity

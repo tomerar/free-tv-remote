@@ -5,7 +5,7 @@ import android.service.quicksettings.Tile
 import android.service.quicksettings.TileService
 import io.github.tomerar.freetvremote.FreeTvRemoteApp
 import io.github.tomerar.freetvremote.R
-import io.github.tomerar.freetvremote.protocol.remote.KeyCodes
+import io.github.tomerar.freetvremote.core.KeyCodes
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 

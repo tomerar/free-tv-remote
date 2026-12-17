@@ -1,7 +1,7 @@
 package io.github.tomerar.freetvremote.ui
 
 import io.github.tomerar.freetvremote.R
-import io.github.tomerar.freetvremote.protocol.remote.TvState
+import io.github.tomerar.freetvremote.core.TvState
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test

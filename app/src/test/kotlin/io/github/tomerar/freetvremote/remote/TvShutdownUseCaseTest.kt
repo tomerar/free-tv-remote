@@ -2,11 +2,11 @@ package io.github.tomerar.freetvremote.remote
 
 import io.github.tomerar.freetvremote.awaitUntil
 import io.github.tomerar.freetvremote.awaitValue
+import io.github.tomerar.freetvremote.core.ConnectionState
+import io.github.tomerar.freetvremote.core.KeyCodes
 import io.github.tomerar.freetvremote.data.SavedTv
 import io.github.tomerar.freetvremote.data.TvRepository
 import io.github.tomerar.freetvremote.protocol.proto.RemoteDirection
-import io.github.tomerar.freetvremote.protocol.remote.ConnectionState
-import io.github.tomerar.freetvremote.protocol.remote.KeyCodes
 import io.github.tomerar.freetvremote.protocol.remote.RemoteSession
 import io.github.tomerar.freetvremote.protocol.remote.RemoteSessionConfig
 import io.github.tomerar.freetvremote.protocol.testing.FakeTv

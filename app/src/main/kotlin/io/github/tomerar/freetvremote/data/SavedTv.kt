@@ -1,9 +1,13 @@
 package io.github.tomerar.freetvremote.data
 
+import io.github.tomerar.freetvremote.core.TvPlatform
 import kotlinx.serialization.Serializable
 import java.util.Base64
 
-/** A paired TV. [pin] is the Base64 SHA-256 of the TV's public key, recorded at pairing time. */
+/**
+ * A paired TV. [pin] is the Base64 SHA-256 of the TV's public key, recorded at pairing time (for every platform).
+ * [remotePort] is the control port: 6466 for Android TV, 8002 for Samsung.
+ */
 @Serializable
 data class SavedTv(
     val id: String,
@@ -17,6 +21,10 @@ data class SavedTv(
      * user renames the TV or the router gives it a new address, so it is how the app recognises it again.
      */
     val serviceName: String? = null,
+    /** The kind of TV. Missing in data saved before Samsung support: those are all Android TVs. */
+    val platform: TvPlatform = TvPlatform.ANDROID_TV,
+    /** The model the TV reported when it was paired (Samsung), for the status card. */
+    val model: String? = null,
 ) {
     val pinBytes: ByteArray get() = Base64.getDecoder().decode(pin)
 

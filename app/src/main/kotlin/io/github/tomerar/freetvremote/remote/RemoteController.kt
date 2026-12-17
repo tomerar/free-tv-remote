@@ -1,12 +1,13 @@
 package io.github.tomerar.freetvremote.remote
 
+import io.github.tomerar.freetvremote.core.Capabilities
+import io.github.tomerar.freetvremote.core.ConnectionState
+import io.github.tomerar.freetvremote.core.TvRemote
+import io.github.tomerar.freetvremote.core.TvState
 import io.github.tomerar.freetvremote.data.SavedTv
 import io.github.tomerar.freetvremote.data.TvRepository
-import io.github.tomerar.freetvremote.protocol.proto.RemoteDirection
-import io.github.tomerar.freetvremote.protocol.remote.ConnectionState
 import io.github.tomerar.freetvremote.protocol.remote.RemoteSession
 import io.github.tomerar.freetvremote.protocol.remote.RemoteSessionConfig
-import io.github.tomerar.freetvremote.protocol.remote.TvState
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
@@ -18,6 +19,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
@@ -26,8 +28,9 @@ import kotlinx.coroutines.withTimeoutOrNull
 import java.io.IOException
 import java.security.GeneralSecurityException
 
+/** Builds the live link for one saved TV; the platform of the TV decides which kind. */
 fun interface SessionFactory {
-    suspend fun create(scope: CoroutineScope, tv: SavedTv): RemoteSession
+    suspend fun create(scope: CoroutineScope, tv: SavedTv): TvRemote
 }
 
 class DefaultSessionFactory(
@@ -35,7 +38,7 @@ class DefaultSessionFactory(
     private val config: (SavedTv) -> RemoteSessionConfig = { RemoteSessionConfig(port = it.remotePort) },
     private val log: (String) -> Unit = {},
 ) : SessionFactory {
-    override suspend fun create(scope: CoroutineScope, tv: SavedTv): RemoteSession =
+    override suspend fun create(scope: CoroutineScope, tv: SavedTv): TvRemote =
         RemoteSession(scope, tv.host, identity.get(), tv.pinBytes, config(tv), log)
 }
 
@@ -54,7 +57,7 @@ class RemoteController(
     /** Receives short, non-sensitive notes about the connection (state changes, why a session could not be built). */
     private val log: (String) -> Unit = {},
 ) : KeySender {
-    private val session = MutableStateFlow<RemoteSession?>(null)
+    private val session = MutableStateFlow<TvRemote?>(null)
     private val _activeTv = MutableStateFlow<SavedTv?>(null)
 
     private val sessionLock = Mutex()
@@ -78,6 +81,12 @@ class RemoteController(
         session
             .flatMapLatest { it?.connectedSince ?: flowOf(null) }
             .stateIn(scope, SharingStarted.Eagerly, null)
+
+    /** What the connected TV can do; everything until a TV is selected. */
+    val capabilities: StateFlow<Capabilities> =
+        session
+            .map { it?.capabilities ?: Capabilities() }
+            .stateIn(scope, SharingStarted.Eagerly, Capabilities())
 
     val tvState: StateFlow<TvState> =
         session
@@ -119,7 +128,7 @@ class RemoteController(
             if (foreground) replacement?.start()
         }
 
-    private suspend fun createSessionOrNull(tv: SavedTv): RemoteSession? =
+    private suspend fun createSessionOrNull(tv: SavedTv): TvRemote? =
         try {
             factory.create(scope, tv)
         } catch (e: IOException) {
@@ -214,7 +223,7 @@ class RemoteController(
                 withTimeoutOrNull(quickConnectTimeoutMs) {
                     temporary.connectionState.first { it == ConnectionState.Connected || it is ConnectionState.Failed }
                 }
-            state == ConnectionState.Connected && temporary.sendKey(code, RemoteDirection.SHORT).also { delay(QUICK_FLUSH_MS) }
+            state == ConnectionState.Connected && temporary.pressKey(code).also { delay(QUICK_FLUSH_MS) }
         } finally {
             temporary.stop()
         }

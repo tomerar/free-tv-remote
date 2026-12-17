@@ -23,6 +23,7 @@ wire {
 }
 
 dependencies {
+    api(project(":remote-core"))
     api(libs.wire.runtime)
     api(libs.coroutines.core)
 

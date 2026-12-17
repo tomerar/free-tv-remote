@@ -1,5 +1,7 @@
 package io.github.tomerar.freetvremote.protocol.remote
 
+import io.github.tomerar.freetvremote.core.ConnectionState
+import io.github.tomerar.freetvremote.core.KeyCodes
 import io.github.tomerar.freetvremote.protocol.pairing.PairingClient
 import io.github.tomerar.freetvremote.protocol.proto.RemoteDirection
 import io.github.tomerar.freetvremote.protocol.proto.RemoteMessage
