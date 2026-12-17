@@ -43,6 +43,11 @@ class SamsungConnectorTest {
                             received += text
                             webSocket.send("""{"event":"echo"}""")
                         }
+
+                        // Answer the client's close, as a TV does, so the server can shut down cleanly.
+                        override fun onClosing(webSocket: WebSocket, code: Int, reason: String) {
+                            webSocket.close(code, null)
+                        }
                     },
                 ).build(),
         )
@@ -66,6 +71,33 @@ class SamsungConnectorTest {
             assertEquals("echo", echo.event)
             assertTrue(received.single().contains("KEY_HOME"))
             result.channel.close()
+        }
+
+    @Test
+    fun `when the TV closes the channel the reason is kept`() =
+        runBlocking {
+            server.enqueue(
+                MockResponse
+                    .Builder()
+                    .webSocketUpgrade(
+                        object : WebSocketListener() {
+                            override fun onOpen(webSocket: WebSocket, response: Response) {
+                                webSocket.send("""{"event":"ms.channel.connect","data":{"token":"1"}}""")
+                                webSocket.close(1001, "going away")
+                            }
+                        },
+                    ).build(),
+            )
+            val result = connect() as SamsungConnectResult.Connected
+            assertEquals(null, result.certificatePin) // plain port: no certificate
+            withTimeout(5_000) { result.channel.closed.first { it } }
+            assertTrue(
+                result.channel.closeReason.value
+                    .orEmpty(),
+                result.channel.closeReason.value
+                    .orEmpty()
+                    .contains("1001"),
+            )
         }
 
     @Test

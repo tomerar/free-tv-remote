@@ -34,12 +34,12 @@ class SamsungLab(
 ) : AndroidViewModel(application) {
     private val eventLog = (application as FreeTvRemoteApp).container.eventLog
     private val prefs = application.getSharedPreferences("samsung_lab", Context.MODE_PRIVATE)
-    private val client = SamsungTls.probeClient { pin -> lastPin = pin }
+    private val client = SamsungTls.probeClient()
     private val connector = SamsungConnector(client)
     private val rest = SamsungRest(client)
 
-    @Volatile
-    private var lastPin: String? = null
+    /** One network action at a time: repeated taps while one runs are ignored (the first report had 3 searches at once). */
+    private var busy: Job? = null
     private var channel: SamsungChannel? = null
     private var events: Job? = null
     private var textStarted = false
@@ -65,8 +65,17 @@ class SamsungLab(
 
     fun report(): String = "Samsung lab report\n" + _lines.value.joinToString("\n")
 
+    /** Runs [block] unless another network action is still running. */
+    private fun exclusive(what: String, block: suspend () -> Unit) {
+        if (busy?.isActive == true) {
+            log("$what ignored: still busy with the previous action")
+            return
+        }
+        busy = viewModelScope.launch { block() }
+    }
+
     fun deviceInfo(host: String) =
-        viewModelScope.launch {
+        exclusive("device info") {
             remember(host)
             log("device info: GET http://${maskHost(host)}:8001/api/v2/")
             runCatching { rest.deviceInfoJson(host.trim()) }
@@ -81,7 +90,7 @@ class SamsungLab(
         }
 
     fun ssdp() =
-        viewModelScope.launch {
+        exclusive("search") {
             log("ssdp: searching ${SsdpProbe.SEARCH_TARGETS.size} targets for 4 s")
             runCatching { SsdpProbe.search() }
                 .onSuccess { found ->
@@ -99,13 +108,12 @@ class SamsungLab(
         }
 
     fun connect(host: String, secure: Boolean) =
-        viewModelScope.launch {
+        exclusive("connect") {
             remember(host)
             disconnect()
             val stored = prefs.getString(KEY_TOKEN, null)
             val port = if (secure) SamsungConnector.SECURE_PORT else SamsungConnector.PLAIN_PORT
             log("connect: port $port, ${if (secure && stored != null) "with the saved token" else "without a token"}; look at the TV")
-            lastPin = null
             when (val result = connector.connect(host.trim(), CLIENT_NAME, if (secure) stored else null, port)) {
                 is SamsungConnectResult.Connected -> onConnected(result, stored, secure)
                 SamsungConnectResult.Denied -> log("connect: DENIED by the TV")
@@ -121,7 +129,7 @@ class SamsungLab(
                 "same as saved=${token != null && token == stored}",
         )
         if (secure) {
-            val pin = lastPin
+            val pin = result.certificatePin
             val previousPin = prefs.getString(KEY_PIN, null)
             log("tls: certificate key ${pin?.take(PIN_PREFIX)}…, same as last time=${previousPin?.let { it == pin } ?: "first time"}")
             prefs.edit {
@@ -140,7 +148,7 @@ class SamsungLab(
             result.channel.closed.collect { closed ->
                 if (closed && _connected.value) {
                     _connected.value = false
-                    log("channel closed")
+                    log("channel closed: ${result.channel.closeReason.value ?: "by this app"}")
                 }
             }
         }

@@ -14,6 +14,7 @@ import okhttp3.Request
 import okhttp3.Response
 import okhttp3.WebSocket
 import okhttp3.WebSocketListener
+import java.security.cert.X509Certificate
 import java.util.Base64
 
 /** How a connection attempt ended. */
@@ -22,6 +23,8 @@ public sealed interface SamsungConnectResult {
     public data class Connected(
         val channel: SamsungChannel,
         val token: String?,
+        /** Pin of the TV's certificate, read from this connection's handshake (`null` on the plain port). */
+        val certificatePin: String? = null,
     ) : SamsungConnectResult
 
     /** The user chose Deny on the TV, or the TV refused this client. */
@@ -41,12 +44,16 @@ public class SamsungChannel internal constructor() {
     internal var socket: WebSocket? = null
     private val _events = MutableSharedFlow<SamsungEvent>(extraBufferCapacity = EVENT_BUFFER)
     private val _closed = MutableStateFlow(false)
+    private val _closeReason = MutableStateFlow<String?>(null)
 
     /** Everything the TV sends after the connection was accepted. */
     public val events: SharedFlow<SamsungEvent> = _events.asSharedFlow()
 
     /** Becomes `true` once the TV or this side closed the channel. */
     public val closed: StateFlow<Boolean> = _closed.asStateFlow()
+
+    /** Why the channel ended: the TV's close code, or the error that broke it. `null` while open or closed by us. */
+    public val closeReason: StateFlow<String?> = _closeReason.asStateFlow()
 
     /** Queues [json] for sending. `false` when the channel is closed. */
     public fun send(json: String): Boolean = !_closed.value && socket?.send(json) == true
@@ -60,7 +67,8 @@ public class SamsungChannel internal constructor() {
         _events.tryEmit(event)
     }
 
-    internal fun markClosed() {
+    internal fun markClosed(reason: String? = null) {
+        if (reason != null && !_closed.value) _closeReason.value = reason
         _closed.value = true
     }
 
@@ -87,10 +95,16 @@ public class SamsungConnector(
     ): SamsungConnectResult {
         val channel = SamsungChannel()
         val outcome = CompletableDeferred<SamsungConnectResult>()
+        var pin: String? = null
         val socket =
             client.newWebSocket(
                 Request.Builder().url(channelUrl(host, port, clientName, token)).build(),
                 object : WebSocketListener() {
+                    override fun onOpen(webSocket: WebSocket, response: Response) {
+                        // From the handshake itself: also correct when TLS resumed a session and skipped the trust check.
+                        pin = (response.handshake?.peerCertificates?.firstOrNull() as? X509Certificate)?.let(SamsungTls::publicKeyPin)
+                    }
+
                     override fun onMessage(webSocket: WebSocket, text: String) {
                         val event = SamsungEvent.parse(text) ?: return
                         if (outcome.isCompleted) {
@@ -98,7 +112,7 @@ public class SamsungConnector(
                             return
                         }
                         when (event.event) {
-                            SamsungEvent.CONNECT -> outcome.complete(SamsungConnectResult.Connected(channel, event.token ?: token))
+                            SamsungEvent.CONNECT -> outcome.complete(SamsungConnectResult.Connected(channel, event.token ?: token, pin))
                             SamsungEvent.UNAUTHORIZED -> outcome.complete(SamsungConnectResult.Denied)
                             SamsungEvent.TIMEOUT -> outcome.complete(SamsungConnectResult.TimedOut)
                             else -> Unit // other start-up events: keep waiting for the answer
@@ -107,7 +121,7 @@ public class SamsungConnector(
 
                     override fun onClosing(webSocket: WebSocket, code: Int, reason: String) {
                         outcome.complete(SamsungConnectResult.Failed("closed by the TV ($code)"))
-                        channel.markClosed()
+                        channel.markClosed("closed by the TV (code $code${if (reason.isBlank()) "" else ", $reason"})")
                         webSocket.close(code, null)
                     }
 
@@ -117,7 +131,7 @@ public class SamsungConnector(
 
                     override fun onFailure(webSocket: WebSocket, t: Throwable, response: Response?) {
                         outcome.complete(SamsungConnectResult.Failed(t::class.java.name))
-                        channel.markClosed()
+                        channel.markClosed("broken: ${t::class.java.simpleName}${t.message?.let { ": $it" }.orEmpty()}")
                     }
                 },
             )

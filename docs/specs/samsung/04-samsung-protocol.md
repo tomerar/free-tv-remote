@@ -13,6 +13,21 @@ The owner's TV: **UE65RU7100UXMI** (65", RU7100, 2019 model year; the 5th charac
 `H`/`J`, so it is in the WebSocket range), software T-MSLDEUC-1510.0. Wired and Wi-Fi MAC addresses are known to the
 owner (needed only for Wake-on-LAN; not written into the repository).
 
+## 4.0.1 P-0 results on the test TV (17 Dec 2026)
+
+| Question (4.7) | Result |
+| --- | --- |
+| Model / Tizen / device info | **H**: `modelName` UE65RU7100UXMI, `model` 19_MUSEL_UHD_BASIC, Tizen, API `version` 2.0.25; reports `PowerState: "on"`, `TokenAuthSupport: "true"`, `FrameTVSupport: "false"`, `ImeSyncedSupport: "true"`, `remote_touchPad`/`remote_fourDirections` available |
+| Port 8001 (plain) | **H**: refused at once with `ms.channel.unauthorized` (token-auth TV) → the app uses 8002 only |
+| Port 8002 + token | **H**: first connect shows Allow on the TV, then `ms.channel.connect` with an 8-character token; reconnecting with it connects in ~0.2 s with no prompt and returns the same token |
+| Keys | **H**: HOME, LEFT, VOLDOWN taps and VOLUP press/release were sent while connected; the owner confirmed the TV reacted |
+| App launch | **H**: Netflix id `3201907018807` → `ed.apps.launch` answered `data: 200` |
+| Discovery | **H**: SSDP answers for `urn:dial-multiscreen-org:service:dial:1` (location `:7678/nservice/`) and `urn:schemas-upnp-org:device:MediaRenderer:1` (`:9197/dmr`), `SERVER: Samsung-Linux/4.1, UPnP/1.0, Samsung_UPnP_SDK/1.0`. **No answer** for `urn:samsung.com:device:RemoteControlReceiver:1`. Identify by the SERVER header |
+| Same network required | **H**: the phone on another Wi-Fi (different subnet) got `ERR_ADDRESS_UNREACHABLE`, even in Chrome; on the TV's Wi-Fi everything worked. The app must say "same Wi-Fi" clearly |
+| TLS certificate stability | **?** The first probe read the pin from the trust callback, which TLS session resumption skips (`null` on reconnects). Fixed: the pin is now read from each handshake. To re-test, including after a TV restart |
+| Channel closed by itself ~12 s after one connect | **?** Close reason was not logged; suspected OkHttp WebSocket pings the TV does not answer. Probe now logs the reason and sends no pings. To re-test |
+| Text input, installed-app list, YouTube/Prime/Disney+ ids, standby behaviour | not tested yet |
+
 ## 4.1 Model coverage
 
 | Fact | Status |

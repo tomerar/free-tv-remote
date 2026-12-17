@@ -12,7 +12,6 @@ import javax.net.ssl.X509TrustManager
 /** TLS for the TV's secure port, whose certificate is the TV's own (no public authority signs it). */
 public object SamsungTls {
     private const val CONNECT_TIMEOUT_S = 5L
-    private const val PING_INTERVAL_S = 10L
 
     /** Base64 SHA-256 of a certificate's public key: the same kind of pin the Android TV side keeps. */
     public fun publicKeyPin(certificate: X509Certificate): String =
@@ -22,7 +21,11 @@ public object SamsungTls {
      * A client for the **probe only**: it accepts whatever certificate the TV shows and reports its pin through
      * [onCertificate], so we can learn whether the pin stays the same. The real client (phase P-2) pins it instead.
      */
-    public fun probeClient(onCertificate: (pin: String) -> Unit): OkHttpClient {
+    public fun probeClient(
+        /** WebSocket pings; 0 turns them off (the probe tests whether the TV answers them). */
+        pingIntervalSeconds: Long = 0,
+        onCertificate: (pin: String) -> Unit = {},
+    ): OkHttpClient {
         val recorder =
             object : X509TrustManager {
                 override fun checkClientTrusted(chain: Array<out X509Certificate>, authType: String) = Unit
@@ -40,7 +43,7 @@ public object SamsungTls {
             .hostnameVerifier { _, _ -> true } // the TV is reached by IP address; its certificate names something else
             .connectTimeout(CONNECT_TIMEOUT_S, TimeUnit.SECONDS)
             .readTimeout(0, TimeUnit.SECONDS) // a WebSocket waits for the user to press Allow
-            .pingInterval(PING_INTERVAL_S, TimeUnit.SECONDS)
+            .pingInterval(pingIntervalSeconds, TimeUnit.SECONDS)
             .build()
     }
 }
