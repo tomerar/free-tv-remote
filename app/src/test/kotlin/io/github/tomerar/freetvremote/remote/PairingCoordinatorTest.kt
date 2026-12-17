@@ -119,7 +119,8 @@ class PairingCoordinatorTest {
             begin()
             coordinator.state.awaitValue { it is PairingState.AwaitingCode }
             val code = awaitCode()
-            val wrong = code.dropLast(1) + (if (code.last() == '0') '1' else '0')
+            // A different checksum byte (the first two characters) always fails the local check.
+            val wrong = (if (code[0] == '0') '1' else '0') + code.drop(1)
             coordinator.submit(wrong)
             coordinator.state.awaitValue { it == PairingState.AwaitingCode(lastCodeWasInvalid = true) }
             coordinator.submit(code)
@@ -133,7 +134,8 @@ class PairingCoordinatorTest {
             begin()
             coordinator.state.awaitValue { it is PairingState.AwaitingCode }
             val code = awaitCode()
-            val wrong = code.dropLast(1) + (if (code.last() == '0') '1' else '0')
+            // A different checksum byte (the first two characters) always fails the local check.
+            val wrong = (if (code[0] == '0') '1' else '0') + code.drop(1)
             coordinator.submit(wrong)
             coordinator.state.awaitValue { it == PairingState.AwaitingCode(lastCodeWasInvalid = true) }
             coordinator.submit(wrong)

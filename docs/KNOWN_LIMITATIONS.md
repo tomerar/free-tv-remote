@@ -26,10 +26,24 @@ and shortcuts and text now report when they were not sent, but the D-pad and oth
 feedback, and the haptic tick confirms the touch, not delivery. A follow-up could dim the controls while
 disconnected.
 
-## LG (webOS) and Samsung (Tizen) TVs are not supported
+## LG (webOS) TVs and Samsung TVs before 2016 are not supported
 
-They are not Android TV and do not implement the Android TV Remote protocol this app speaks. See
-[COMPATIBILITY.md](COMPATIBILITY.md#lg-and-samsung).
+See [COMPATIBILITY.md](COMPATIBILITY.md#lg).
+
+## Samsung support is a beta
+
+- Probed on one TV (UE65RU7100, 2019); the finished app's Samsung screens have not yet been run on hardware.
+- The status card shows the model and on/off, but **not volume or the current app**: the TV does not send them on
+  the remote channel (Home Assistant reads volume over UPnP, which this app does not do).
+- **Switching the TV on** is not possible yet: a Samsung TV in standby closes the channel, and Wake-on-LAN is not
+  built. Switching off works (power key).
+- **Play/pause** has no single key on Samsung: the app alternates Pause and Play, so after using the TV's own
+  remote the first press may do the opposite.
+- **Backspace** on the keyboard sheet does nothing on Samsung (no known key); sending replaces the field's text.
+- App keys use Samsung app ids from public lists; only Netflix (`3201907018807`) was confirmed on the test TV.
+  Custom shortcuts are deep links and work on Android TV only.
+- A Samsung TV that moved to a new address is not recognised automatically yet: search and pick it again.
+- The TV's device-info page (model, power state) is plain HTTP on the TV's port 8001, inside your network.
 
 ## Quick settings tile and widget connect on demand
 

@@ -2,8 +2,8 @@
 
 ## In one sentence
 
-Free TV Remote works with **Android TV and Google TV devices** and an **Android phone**. It does not work with LG
-(webOS) or Samsung (Tizen) TVs, because those are different platforms with different protocols.
+Free TV Remote works with **Android TV and Google TV devices** and, as a **beta since v0.5.0, Samsung smart TVs
+from 2016 and newer** (Tizen), with an **Android phone**. It does not work with LG (webOS) TVs.
 
 ## What has been verified
 
@@ -42,20 +42,27 @@ work:
 - Ports **6466** (remote) and **6467** (pairing) are reachable on the TV, and mDNS (`_androidtvremote2._tcp`) is
   not blocked if you want automatic discovery. You can always type the IP address instead.
 
-## LG and Samsung
+## Samsung (beta)
 
-LG TVs run **webOS** and Samsung TVs run **Tizen**. Neither is Android TV, and neither implements the Android TV
-Remote protocol, so this app cannot talk to them: pairing would never find a compatible service.
+Samsung TVs run **Tizen**, not Android TV. Since v0.5.0 the app has a separate client for Samsung's own local
+remote protocol (a WebSocket on the TV's port 8002, the same one Samsung's phone apps use): no cloud, no account.
 
-Supporting them would mean writing a **separate client for each platform's own protocol**, with its own pairing,
-security and quirks, plus real devices to test on. That is a substantial amount of work and is **not promised**.
-The plan is:
+| | Status |
+| --- | --- |
+| **Models** | Smart TVs from **2016 and newer** (Tizen). 2014–2015 (H and J series) use an encrypted PIN protocol and earlier ones a legacy protocol; neither is supported |
+| **Probed on hardware** | **Samsung UE65RU7100** (65", 2019), with a debug probe: SSDP search, the Allow prompt and token, reconnecting with the token without a new prompt, keys (Home, arrows, volume taps and hold), `PowerState` and opening Netflix. See [specs/samsung/04-samsung-protocol.md](specs/samsung/04-samsung-protocol.md) |
+| **Not yet run on hardware** | The finished app's Samsung screens and flows (type picker, search, Allow screen, remote, status card, sleep timer, tile and widget). They are covered by automated tests against a simulated Samsung TV |
+| **Not available** | Volume level and the current app in the status card (the TV does not send them on this channel), switching the TV **on** (Wake-on-LAN is not built yet), the keyboard's backspace key |
 
-1. Finish verifying the Android TV / Google TV path on more devices first.
-2. Then research each platform: how pairing works, what is documented, what licence and privacy constraints apply.
-3. Only then decide whether it fits the project's rules (open source, no cloud, no tracking).
+What a Samsung TV needs: the phone and the TV on the **same Wi-Fi network** (a different network or a guest network
+cannot work, the TV refuses connections from other subnets), and the TV must allow the phone once (*Allow*). If the
+TV asks every time, set *Access Notification* to *First time only* in its Device Connection Manager.
 
-If you own an LG or Samsung TV and want to help (for example by testing a prototype), say so in an issue.
+## LG
+
+LG TVs run **webOS**, with their own protocol. Supporting them would mean another client, its own pairing and quirks,
+and a real TV to test on. That is **not promised**: the Samsung work shows the way (research, a probe on real
+hardware, then the client), and it will be considered when someone with an LG TV can test.
 
 ## Report your device
 

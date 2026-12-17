@@ -29,15 +29,25 @@ class SamsungTvDiscovery(
             while (currentCoroutineContext().isActive) {
                 val hosts = search().filter(::looksLikeSamsung).map { it.from }.distinct()
                 var changed = false
-                for (host in hosts) {
-                    if (host in found || host in notTvs) continue
-                    val info = deviceInfo(host) ?: continue // did not answer this time: asked again next round
-                    if (!info.isTv) {
-                        notTvs += host // a Samsung soundbar, phone or monitor
-                        continue
+                for (host in hosts.filter { it !in found && it !in notTvs }) {
+                    // A page that did not answer this time is asked again next round.
+                    val info = deviceInfo(host)
+                    when {
+                        info == null -> {
+                            Unit
+                        }
+
+                        !info.isTv -> {
+                            notTvs += host
+                        }
+
+                        // a Samsung soundbar, phone or monitor
+                        else -> {
+                            found[host] =
+                                DiscoveredTv(displayName(info), host, SamsungConnector.SECURE_PORT, TvPlatform.SAMSUNG, info.modelName)
+                            changed = true
+                        }
                     }
-                    found[host] = DiscoveredTv(displayName(info), host, SamsungConnector.SECURE_PORT, TvPlatform.SAMSUNG, info.modelName)
-                    changed = true
                 }
                 if (changed) emit(found.values.toList())
                 delay(pauseMs)

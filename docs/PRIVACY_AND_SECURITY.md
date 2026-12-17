@@ -16,6 +16,7 @@
 | `INTERNET` | Android requires it for any network socket, including local ones; the app only connects to your TV |
 | `ACCESS_NETWORK_STATE`, `ACCESS_WIFI_STATE` | Network checks for discovery and reconnecting |
 | `ACCESS_LOCAL_NETWORK` (Android 17+) | Android requires your permission before an app can find and talk to devices on the local network |
+| `SCHEDULE_EXACT_ALARM`, `POST_NOTIFICATIONS`, `RECEIVE_BOOT_COMPLETED`, `FOREGROUND_SERVICE`, `WAKE_LOCK` | The sleep timer: an alarm at the end, a countdown notification, restoring after a restart, and a short service to reach the TV |
 
 ## How pairing and the connection are secured
 
@@ -29,6 +30,20 @@
   (`allowBackup=false` with explicit extraction rules). A restored backup would be useless anyway, because pairings
   are bound to the device identity.
 - **Certificate verification is never weakened** to make something work; the trust managers only record or pin.
+
+### Samsung TVs (beta)
+
+- **Pairing:** the app opens the TV's remote channel (TLS, port 8002) without a token; the TV asks the user to
+  **Allow** it and then hands out a token. The TV's certificate is accepted this first time and its public key is
+  **pinned**, as for Android TV; later connections to a device with another key are refused before anything (not
+  even the token) is sent.
+- **The token** is a secret: it is stored encrypted with an Android Keystore key, in a file excluded from backups,
+  is deleted when the TV is removed, and is never logged.
+- **Search** uses SSDP (a UDP multicast question on the local network, answered by the TV), then the TV's own
+  device-info page for its name and model.
+- **Plain HTTP:** that device-info page (and the power state the app reads every few seconds while connected) is
+  only offered by the TV over HTTP on port 8001. It contains the TV's name, model and state, nothing of yours. The
+  app's network security config allows clear text for this reason; the app has no internet traffic at all.
 
 ## Limits you should know
 

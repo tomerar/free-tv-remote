@@ -1,0 +1,1 @@
+Samsung TVs (beta): choose the kind of TV first; Samsung smart TVs from 2016 are found automatically and paired with one tap on Allow on the TV. Same remote, app keys open Samsung apps, the status card and the sleep timer work. Android TV works as before.

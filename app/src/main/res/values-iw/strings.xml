@@ -245,7 +245,7 @@
     <string name="type_title">איזו טלוויזיה יש לכם?</string>
     <string name="type_intro">בחרו את סוג הטלוויזיה. אפשר להוסיף בהמשך עוד טלוויזיות מכל סוג.</string>
     <string name="type_android">Android TV / Google TV</string>
-    <string name="type_android_desc">TCL, Sony, Philips, Xiaomi, Hisense, Haier, NVIDIA Shield, Chromecast with Google TV…</string>
+    <string name="type_android_desc">‎TCL, Sony, Philips, Xiaomi, Hisense, Haier, NVIDIA Shield, Chromecast with Google TV…‎</string>
     <string name="type_samsung">סמסונג</string>
     <string name="type_samsung_desc">טלוויזיות חכמות מ-2016 ואילך</string>
     <string name="type_beta">בטא</string>

@@ -196,6 +196,13 @@ protocol; the LGPL-3.0 `samsungtvws` library and Home Assistant were read as doc
 The P-0 probe trusts any TV certificate and records its key; pinning comes in P-2 once the key is known to be stable.
 See docs/specs/samsung.
 
+**D37. One app, a shell over platform units; the type is chosen per TV.** A home can have several kinds of TV, so the
+type is picked when adding a TV and stored with it, not chosen once for the whole app. The shell talks to
+`TvRemote` only; Android key codes stay the key vocabulary (Samsung maps them) instead of a new key enum, which kept
+the refactor free of UI changes. Android TV was moved behind the interface first, with no behaviour change and every
+existing test passing, before any Samsung code joined. Samsung tokens go to an encrypted, not backed up file; the
+TV's plain-HTTP device-info page is allowed by the network security config (local only, no internet traffic).
+
 ## Testing
 
 **D24. Three layers.** (1) Pure JVM unit tests for framing, protobuf bytes, secret, certificates and identity store.

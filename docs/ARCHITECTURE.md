@@ -14,12 +14,23 @@ flowchart LR
     D[Discovery<br/>mDNS] --> VM
 ```
 
-Two modules:
+Four modules:
 
-- **`protocol`**: pure Kotlin/JVM, no Android dependency. Protobuf schema (Wire), message framing, the pairing
-  secret, TLS identity and pinning, `PairingClient`, `RemoteSession`, and `FakeTv`, a simulated TV used by tests.
-- **`app`**: the Android app. Storage (DataStore), discovery (`NsdManager`), `RemoteController`, view models,
-  Jetpack Compose UI, tile, widget and diagnostics.
+- **`remote-core`**: pure Kotlin/JVM, tiny. What the app needs from any TV: `TvRemote` (connect, keys, text, app
+  launch, state), `TvPlatform`, `ConnectionState`, `TvState`, `Capabilities`, and `KeyCodes` (Android key codes,
+  the app's key vocabulary).
+- **`protocol`**: pure Kotlin/JVM, the **Android TV** client. Protobuf schema (Wire), message framing, the pairing
+  secret, TLS identity and pinning, `PairingClient`, `RemoteSession` (implements `TvRemote`), and `FakeTv`.
+- **`protocol-samsung`**: pure Kotlin/JVM, the **Samsung** client (beta). OkHttp WebSocket on port 8002 with a
+  pinned certificate, `SamsungRemote` (implements `TvRemote`), `SamsungPairing` (the Allow flow), the key map, the
+  device-info call, an SSDP probe, and `FakeSamsungTv` for tests.
+- **`app`**: the Android app. Storage (DataStore, encrypted token store), discovery (mDNS for Android TV, SSDP for
+  Samsung), `RemoteController`, view models, Jetpack Compose UI, sleep timer, tile, widget and diagnostics.
+
+The app's shell (remote screen, status card, sleep timer, tile, widget) talks only to `TvRemote`.
+`PlatformSessionFactory` is the one place that picks the client from the saved TV's platform. Each platform has
+its own search and pairing screens, reached from the "What kind of TV is it?" screen. The design and its
+alternatives are in [specs/samsung](specs/samsung/README.md).
 
 ## The protocol (Android TV Remote v2)
 

@@ -1,6 +1,7 @@
 # Spec: Samsung TV support (multi-platform remote)
 
-Status: **Draft for review**. Nothing here is implemented yet.
+Status: **Implemented as a beta in v0.5.0** (P-0 to P-3; P-4 docs done). Remaining: the hardware checklist
+section S on the owner's Samsung, then on a second model before dropping "Beta".
 
 This folder is the single source of truth for adding Samsung (Tizen) TVs next to Android TV. Work follows the
 files in order. A phase starts only when the previous phase's exit criteria are met, and every decision that

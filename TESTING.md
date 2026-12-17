@@ -207,6 +207,29 @@ Set it from the moon icon at the top of the remote. Use a short time (1 to 3 min
 | P9 | Switch the open remote to another TV while the timer runs | The timer still acts on the TV it was started for |
 | P10 | Start a timer on a TV that is the one currently open, and one on a TV that is not | Record that the open TV keeps its connection (no second connection) and that the other is reached by a short extra one |
 
+### S. Samsung TVs (beta)
+Phone and TV on the **same Wi-Fi network**. Record the TV's model code (Settings > Support > About this TV) and
+software version.
+
+| ID | Steps | Expected / record |
+| --- | --- | --- |
+| S1 | Add a TV > Samsung > Search for TVs | The TV is listed within a few seconds with its name (e.g. "Samsung 7 Series (65)") and "Samsung" under it |
+| S2 | Tap it | "Look at your TV and choose Allow"; the TV shows the question; choose Allow: the remote opens, status Connected with the model |
+| S3 | Choose Deny on the TV instead | The app explains it and offers Try again; nothing is saved |
+| S4 | Close and reopen the app | Reconnects with no new Allow question (record the TV's Access Notification setting) |
+| S5 | D-pad, OK, Back, Home, Menu, TV settings, Input, Info, Guide | Each does something sensible; record what Menu / TV settings / Guide open |
+| S6 | VOL and CH rockers, hold VOL +, Mute | Volume changes and repeats while held; record whether mute toggles |
+| S7 | Play/pause twice while a video plays | Pauses, then plays (record if inverted) |
+| S8 | Open YouTube search on the TV, type in the keyboard sheet and Send (also Hebrew) | The text appears; record whether the keyboard key lights up when the TV asks for text |
+| S9 | App keys: Netflix, YouTube, Prime Video, Disney+ | Each opens its app, or record which does not |
+| S10 | Status card | Shows Connected, TV on, the model; no volume or app (expected) |
+| S11 | Power key, then the TV's own remote to switch it on again | The TV goes to standby; the app shows reconnecting, then connects again when the TV is back on |
+| S12 | Sleep timer 1 minute with the phone locked | The TV switches off; result "switched off" or "sent"; with the TV already off nothing is sent |
+| S13 | Restart the TV (unplug), then open the app | Connects without a new Allow and without "certificate changed" (record if it asks again) |
+| S14 | I'm not sure > search; and typing the TV's IP address | Both types are listed with labels; a typed Samsung address goes to the Allow screen |
+| S15 | Switch between the Samsung and an Android TV from the title menu | Keys go to the selected TV only |
+| S16 | Tile and widget with the Samsung selected | Power and volume reach the Samsung |
+
 ## 6. Power on and off: documented limits
 
 The app sends the same power key as the official remote, over Wi-Fi, to the TV's *Android TV Remote Service*.

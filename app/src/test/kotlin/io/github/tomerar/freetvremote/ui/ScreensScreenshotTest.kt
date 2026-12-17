@@ -33,6 +33,8 @@ import io.github.tomerar.freetvremote.data.SavedTv
 import io.github.tomerar.freetvremote.data.ThemeMode
 import io.github.tomerar.freetvremote.remote.KeyGestures
 import io.github.tomerar.freetvremote.remote.KeySender
+import io.github.tomerar.freetvremote.remote.SamsungPairingFailure
+import io.github.tomerar.freetvremote.remote.SamsungPairingState
 import io.github.tomerar.freetvremote.timer.SleepOutcome
 import io.github.tomerar.freetvremote.timer.SleepTimer
 import io.github.tomerar.freetvremote.timer.SleepTimerResult
@@ -44,11 +46,13 @@ import io.github.tomerar.freetvremote.ui.screens.RemoteContent
 import io.github.tomerar.freetvremote.ui.screens.RemoteControlsPanel
 import io.github.tomerar.freetvremote.ui.screens.RemoteNavigation
 import io.github.tomerar.freetvremote.ui.screens.RemoteScreen
+import io.github.tomerar.freetvremote.ui.screens.SamsungPairContent
 import io.github.tomerar.freetvremote.ui.screens.SettingsScreen
 import io.github.tomerar.freetvremote.ui.screens.ShortcutsScreen
 import io.github.tomerar.freetvremote.ui.screens.SleepTimerActions
 import io.github.tomerar.freetvremote.ui.screens.SleepTimerContent
 import io.github.tomerar.freetvremote.ui.screens.StatusCard
+import io.github.tomerar.freetvremote.ui.screens.TvTypeContent
 import io.github.tomerar.freetvremote.ui.screens.TvsScreen
 import io.github.tomerar.freetvremote.ui.theme.FreeTvRemoteTheme
 import kotlinx.coroutines.runBlocking
@@ -268,6 +272,24 @@ class ScreensScreenshotTest {
     @Test
     @Config(qualifiers = "he-w411dp-h891dp-xxhdpi")
     fun sleepTimerNewHebrew() = shoot("v4_sleep_timer_new_he") { SleepTimerContent(SleepTimerUiState(), "Living Room", noTimerActions) }
+
+    @Test
+    fun tvTypeScreen() = shoot("v5_tv_type") { TvTypeContent {} }
+
+    @Test
+    @Config(qualifiers = "he-w411dp-h891dp-xxhdpi")
+    fun tvTypeScreenHebrew() = shoot("v5_tv_type_he") { TvTypeContent {} }
+
+    @Test
+    fun samsungPairWaiting() = shoot("v5_samsung_pair_waiting") { SamsungPairContent(SamsungPairingState.WaitingForAllow, {}, {}) }
+
+    @Test
+    @Config(qualifiers = "he-w411dp-h891dp-xxhdpi")
+    fun samsungPairWaitingHebrew() = shoot("v5_samsung_pair_waiting_he") { SamsungPairContent(SamsungPairingState.WaitingForAllow, {}, {}) }
+
+    @Test
+    fun samsungPairDenied() =
+        shoot("v5_samsung_pair_denied") { SamsungPairContent(SamsungPairingState.Failed(SamsungPairingFailure.DENIED), {}, {}) }
 
     private val playing = sampleState.tvState.copy(textFieldActive = false)
 

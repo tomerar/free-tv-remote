@@ -2,7 +2,7 @@
 
 # Free TV Remote
 
-**Turn your Android phone into a fast, beautiful remote for Android TV and Google TV.**
+**Turn your Android phone into a fast, beautiful remote for Android TV, Google TV and Samsung TVs.**
 Free. Open source. No ads, no account, no cloud, no tracking.
 
 [![Latest release](https://img.shields.io/github/v/release/tomerar/free-tv-remote?label=release&color=4fd8c4)](https://github.com/tomerar/free-tv-remote/releases/latest)
@@ -28,15 +28,19 @@ Free. Open source. No ads, no account, no cloud, no tracking.
 > volume and the live status card. This was a hands-on check, **not** the full hardware checklist, which has not
 > been completed yet (see [TESTING.md](TESTING.md)).
 >
-> **Not supported:** LG (webOS) and Samsung (Tizen) TVs. They are not Android TV and speak different protocols
-> that this app does not implement. They are on the [roadmap](#-roadmap) to investigate, not promised.
-> Details: [docs/COMPATIBILITY.md](docs/COMPATIBILITY.md).
+> ### 🧪 New, beta: **Samsung TVs (2016 and newer)**
+> Added in v0.5.0. The protocol was probed on the maintainer's **Samsung UE65RU7100** (2019): search, the
+> "Allow" prompt, the saved token, keys, power state and opening Netflix worked. The finished app's Samsung
+> screens have **not yet been run on that TV**; treat it as a beta. Details: [docs/COMPATIBILITY.md](docs/COMPATIBILITY.md).
+>
+> **Not supported:** LG (webOS) TVs, and Samsung TVs from before 2016. LG is on the [roadmap](#-roadmap) to
+> investigate, not promised.
 
 ## ⬇ Download
 
 <div align="center">
 
-### **[Download the latest APK (v0.3.2)](https://github.com/tomerar/free-tv-remote/releases/download/v0.3.2/FreeTVRemote-v0.3.2.apk)**
+### **[Download the latest APK (v0.5.0)](https://github.com/tomerar/free-tv-remote/releases/download/v0.5.0/FreeTVRemote-v0.5.0.apk)**
 
 [All releases](https://github.com/tomerar/free-tv-remote/releases/latest) ·
 [Install guide](docs/INSTALL.md) ·
@@ -57,7 +61,8 @@ Open the file on your Android phone (8.0 or newer), allow *install unknown apps*
 | :--- | :--- |
 | 🎯 **A real remote** | Laid out like a physical TV remote: mute and power, input and menu, a circular D-pad, back / keyboard / home, VOL and CH rockers, play/pause and info, and app keys at the bottom. Haptics and hold-to-repeat |
 | 🔍 **Finds your TV** | Tap *Search for TVs*: a bounded 15-second search with a progress bar, or type the IP address |
-| 🔐 **Pair once** | Enter the 6-character code from the TV. The TV's certificate is pinned, so nothing can pose as it |
+| 📺 **Android TV and Samsung** | Pick the kind of TV first; each has its own search and pairing. Android TV / Google TV, and Samsung smart TVs from 2016 (beta) |
+| 🔐 **Pair once** | Android TV: enter the 6-character code. Samsung: choose *Allow* on the TV. The TV's certificate is pinned, so nothing can pose as it |
 | 😴 **Sleep timer** | Switch the TV off after any time you choose, with a live countdown, notification, extend and cancel. Never turns an off TV on |
 | 📊 **Live status card** | One line: connection · TV on/off · volume · current app. Tap for model, volume bar, address and more |
 | ⌨️ **Type on the TV** | Write on the phone keyboard, send to the TV; your text is kept if sending fails |
@@ -152,8 +157,9 @@ build it yourself: [docs/BUILDING.md](docs/BUILDING.md).
 3. A clear message when a key could not be sent while disconnected.
 
 **Exploring**
-- LG (webOS) and Samsung (Tizen) support. These are separate protocols and a lot of work, so this is research
-  first; see [docs/COMPATIBILITY.md](docs/COMPATIBILITY.md#lg-and-samsung).
+- LG (webOS) support. A separate protocol and a lot of work, so this is research first; see
+  [docs/COMPATIBILITY.md](docs/COMPATIBILITY.md#lg).
+- Samsung: Wake-on-LAN (switching the TV on), volume level in the status card, more tested models.
 - F-Droid listing, more translations, Wake-on-LAN, a touchpad mode.
 
 Ideas and starter tasks: [docs/ISSUES.md](docs/ISSUES.md).

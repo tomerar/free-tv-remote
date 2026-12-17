@@ -14,11 +14,11 @@ class HardwareChecklistDocsTest {
 
     private fun ids(text: String, table: Regex) = table.findAll(text).map { it.groupValues[1] }.toList()
 
-    private val procedureIds get() = ids(testing, Regex("""^\| ([A-P]\d+) \|""", RegexOption.MULTILINE))
+    private val procedureIds get() = ids(testing, Regex("""^\| ([A-PS]\d+) \|""", RegexOption.MULTILINE))
     private val templateIds get() =
         ids(
             template,
-            Regex("""^\| ([A-P]\d+) \| (not tested|pass|fail|not supported) \|""", RegexOption.MULTILINE),
+            Regex("""^\| ([A-PS]\d+) \| (not tested|pass|fail|not supported) \|""", RegexOption.MULTILINE),
         )
 
     @Test
@@ -30,7 +30,7 @@ class HardwareChecklistDocsTest {
 
     @Test
     fun `the template ships with every result set to not tested`() {
-        val rows = Regex("""^\| [A-P]\d+ \| ([^|]+) \|""", RegexOption.MULTILINE).findAll(template).map { it.groupValues[1].trim() }
+        val rows = Regex("""^\| [A-PS]\d+ \| ([^|]+) \|""", RegexOption.MULTILINE).findAll(template).map { it.groupValues[1].trim() }
         assertTrue(rows.all { it == "not tested" })
     }
 
@@ -62,9 +62,13 @@ class HardwareChecklistDocsTest {
         assertTrue(readme.contains("TCL Google TV"))
         assertTrue(readme.contains("has not been completed", ignoreCase = true))
         assertTrue(compatibility.contains("has **not been completed**", ignoreCase = true))
-        // LG and Samsung must be stated as unsupported, never as working or planned as a promise.
+        // LG must be stated as unsupported, never as planned as a promise; Samsung only as a beta, with what was and
+        // was not run on hardware.
         assertTrue(readme.contains("Not supported"))
         assertTrue(compatibility.contains("not promised", ignoreCase = true))
+        assertTrue(readme.contains("beta", ignoreCase = true))
+        assertTrue(readme.contains("have **not yet been run on that TV**"))
+        assertTrue(compatibility.contains("Not yet run on hardware"))
         // Result files may only exist together with an updated claim: today only the template and the index exist.
         val results = File(root, "docs/hardware-results").listFiles().orEmpty().map { it.name }
         assertEquals(setOf("README.md", "TEMPLATE.md"), results.toSet())
