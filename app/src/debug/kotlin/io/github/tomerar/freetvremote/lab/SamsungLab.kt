@@ -47,6 +47,11 @@ class SamsungLab(
     private val _lines = MutableStateFlow<List<String>>(emptyList())
     val lines: StateFlow<List<String>> = _lines
 
+    private val _found = MutableStateFlow<List<String>>(emptyList())
+
+    /** Addresses that answered the search like a Samsung TV (shown as buttons; never written to the log in full). */
+    val found: StateFlow<List<String>> = _found
+
     private val _connected = MutableStateFlow(false)
     val connected: StateFlow<Boolean> = _connected
 
@@ -81,6 +86,12 @@ class SamsungLab(
             runCatching { SsdpProbe.search() }
                 .onSuccess { found ->
                     log("ssdp: ${found.size} answers")
+                    _found.value =
+                        found
+                            .filter { it.searchTarget.orEmpty().contains("samsung", true) || it.server.orEmpty().contains("samsung", true) }
+                            .map { it.from }
+                            .distinct()
+                    log("ssdp: ${_found.value.size} look like a Samsung TV")
                     found.forEach {
                         log("ssdp: from=${maskHost(it.from)} st=${it.searchTarget} server=${it.server} location=${maskUrl(it.location)}")
                     }

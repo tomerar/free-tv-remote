@@ -27,6 +27,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -104,7 +105,10 @@ private val APPS =
 private fun LabScreen(lab: SamsungLab, onCopy: () -> Unit) {
     val lines by lab.lines.collectAsStateWithLifecycle()
     val connected by lab.connected.collectAsStateWithLifecycle()
+    val found by lab.found.collectAsStateWithLifecycle()
     var host by rememberSaveable { mutableStateOf(lab.savedHost) }
+    // The first TV the search finds fills the address by itself.
+    LaunchedEffect(found) { if (host.isBlank()) found.firstOrNull()?.let { host = it } }
     var text by rememberSaveable { mutableStateOf("") }
 
     Column(
@@ -117,7 +121,7 @@ private fun LabScreen(lab: SamsungLab, onCopy: () -> Unit) {
     ) {
         Text("Samsung lab", style = MaterialTheme.typography.headlineSmall)
         Text(
-            "1 Device info  2 Connect (8002) and press Allow on the TV  3 try keys, text, apps  4 Copy report and send it.",
+            "0 Find TV  1 Device info  2 Connect (8002) and press Allow on the TV  3 try keys, text, apps  4 Copy report.",
             style = MaterialTheme.typography.bodyMedium,
         )
         OutlinedTextField(
@@ -131,7 +135,6 @@ private fun LabScreen(lab: SamsungLab, onCopy: () -> Unit) {
             Button(onClick = { lab.deviceInfo(host) }) { Text("1 Device info") }
             Button(onClick = { lab.connect(host, secure = true) }) { Text("2 Connect 8002") }
             OutlinedButton(onClick = { lab.connect(host, secure = false) }) { Text("Connect 8001") }
-            OutlinedButton(onClick = lab::ssdp) { Text("Search (SSDP)") }
             OutlinedButton(onClick = lab::disconnect) { Text("Disconnect") }
             OutlinedButton(onClick = lab::forgetToken) { Text("Forget token") }
         }
