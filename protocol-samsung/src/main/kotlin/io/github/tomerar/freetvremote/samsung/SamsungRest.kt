@@ -10,6 +10,7 @@ import kotlinx.serialization.json.jsonPrimitive
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import java.io.IOException
+import java.util.concurrent.TimeUnit
 
 /** What the TV says about itself at `http://host:8001/api/v2/`. Fields the TV does not send are `null`. */
 public data class SamsungDeviceInfo(
@@ -45,14 +46,29 @@ public data class SamsungDeviceInfo(
 
 /** The TV's small REST API on the plain port. */
 public class SamsungRest(
-    private val client: OkHttpClient,
+    client: OkHttpClient,
 ) {
-    /** The raw JSON of `/api/v2/`. Throws [IOException] when the TV cannot be reached or answers with an error. */
-    public suspend fun deviceInfoJson(host: String, port: Int = SamsungConnector.PLAIN_PORT): String =
+    // The WebSocket client waits without a read timeout (for the Allow prompt); a REST call must not.
+    private val client = client.newBuilder().callTimeout(CALL_TIMEOUT_S, TimeUnit.SECONDS).build()
+
+    /** Device info from [url] (default the plain port), or `null` when the TV does not answer or the JSON is unusable. */
+    public suspend fun deviceInfo(url: String): SamsungDeviceInfo? =
+        runCatching { get(url) }.getOrNull()?.let(SamsungDeviceInfo::parse)
+
+    private suspend fun get(url: String): String =
         withContext(Dispatchers.IO) {
-            client.newCall(Request.Builder().url("http://$host:$port/api/v2/").build()).execute().use { response ->
+            client.newCall(Request.Builder().url(url).build()).execute().use { response ->
                 if (!response.isSuccessful) throw IOException("HTTP ${response.code}")
                 response.body.string()
             }
         }
+
+    /** The raw JSON of `/api/v2/`. Throws [IOException] when the TV cannot be reached or answers with an error. */
+    public suspend fun deviceInfoJson(host: String, port: Int = SamsungConnector.PLAIN_PORT): String = get(infoUrl(host, port))
+
+    public companion object {
+        private const val CALL_TIMEOUT_S = 5L
+
+        public fun infoUrl(host: String, port: Int = SamsungConnector.PLAIN_PORT): String = "http://$host:$port/api/v2/"
+    }
 }

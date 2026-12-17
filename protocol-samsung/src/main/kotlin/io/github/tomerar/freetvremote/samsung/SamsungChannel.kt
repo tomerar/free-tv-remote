@@ -92,13 +92,14 @@ public class SamsungConnector(
         token: String?,
         port: Int = SECURE_PORT,
         allowTimeoutMs: Long = ALLOW_TIMEOUT_MS,
+        secure: Boolean = port != PLAIN_PORT,
     ): SamsungConnectResult {
         val channel = SamsungChannel()
         val outcome = CompletableDeferred<SamsungConnectResult>()
         var pin: String? = null
         val socket =
             client.newWebSocket(
-                Request.Builder().url(channelUrl(host, port, clientName, token)).build(),
+                Request.Builder().url(channelUrl(host, port, clientName, token, secure)).build(),
                 object : WebSocketListener() {
                     override fun onOpen(webSocket: WebSocket, response: Response) {
                         // From the handshake itself: also correct when TLS resumed a session and skipped the trust check.
@@ -146,16 +147,19 @@ public class SamsungConnector(
         public const val SECURE_PORT: Int = 8002
         public const val ALLOW_TIMEOUT_MS: Long = 35_000
 
-        /** `ws[s]://host:port/api/v2/channels/samsung.remote.control?name=<base64 name>[&token=…]` (token only on 8002). */
-        public fun channelUrl(host: String, port: Int, clientName: String, token: String?): HttpUrl =
+        /**
+         * `ws[s]://host:port/api/v2/channels/samsung.remote.control?name=<base64 name>[&token=…]`. Everything but the plain
+         * port 8001 is TLS, and the token is only ever sent over TLS.
+         */
+        public fun channelUrl(host: String, port: Int, clientName: String, token: String?, secure: Boolean = port != PLAIN_PORT): HttpUrl =
             HttpUrl
                 .Builder()
-                .scheme(if (port == SECURE_PORT) "https" else "http") // OkHttp maps these to wss / ws
+                .scheme(if (secure) "https" else "http") // OkHttp maps these to wss / ws
                 .host(host)
                 .port(port)
                 .addPathSegments("api/v2/channels/samsung.remote.control")
                 .addQueryParameter("name", Base64.getEncoder().encodeToString(clientName.toByteArray(Charsets.UTF_8)))
-                .apply { if (port == SECURE_PORT && token != null) addQueryParameter("token", token) }
+                .apply { if (secure && token != null) addQueryParameter("token", token) }
                 .build()
     }
 }

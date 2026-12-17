@@ -55,7 +55,9 @@ class SamsungConnectorTest {
 
     private fun connect(timeoutMs: Long = 5_000) =
         runBlocking {
-            SamsungConnector(OkHttpClient()).connect(server.hostName, "Test", token = null, port = server.port, allowTimeoutMs = timeoutMs)
+            SamsungConnector(
+                OkHttpClient(),
+            ).connect(server.hostName, "Test", token = null, port = server.port, allowTimeoutMs = timeoutMs, secure = false)
         }
 
     @Test
@@ -117,7 +119,11 @@ class SamsungConnectorTest {
         val port = server.port
         server.close()
         val result =
-            runBlocking { SamsungConnector(OkHttpClient()).connect("127.0.0.1", "Test", null, port = port, allowTimeoutMs = 3_000) }
+            runBlocking {
+                SamsungConnector(
+                    OkHttpClient(),
+                ).connect("127.0.0.1", "Test", null, port = port, allowTimeoutMs = 3_000, secure = false)
+            }
         assertTrue(result.toString(), result is SamsungConnectResult.Failed || result is SamsungConnectResult.TimedOut)
     }
 }
