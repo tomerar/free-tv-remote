@@ -1,0 +1,79 @@
+# 4. Samsung protocol notes
+
+Sources read for this draft: the `samsungtvws` Python library (xchwarze/samsung-tv-ws-api, LGPL-3.0:
+`connection.py`, `remote.py`, `rest.py`, README), Home Assistant's `samsungtv` integration (`bridge.py`, docs page),
+Samsung's developer "Debugging" page. **No code is copied**; these are used as documentation only and the client
+is written independently (DECISIONS entry in P-1).
+
+Legend: **S** = verified in a source, **H** = verified on the maintainer's TV (filled in P-0), **?** = unverified.
+
+## 4.1 Model coverage
+
+| Fact | Status |
+| --- | --- |
+| Tizen TVs 2016+ use the WebSocket remote API | S (library README, HA docs) |
+| H (2014) and part of J (2015) series need an encrypted PIN protocol | S |
+| C/D/E/F (before 2014) use a legacy protocol on port 55000 | S |
+| Model letter rule: 5th character of the model code `H`/`J` → encrypted; `K` may need it | S (HA `bridge.py`) |
+
+## 4.2 Connection and pairing
+
+| Fact | Status |
+| --- | --- |
+| URL `ws[s]://HOST:PORT/api/v2/channels/samsung.remote.control?name=<encoded name>[&token=<token>]` | S (`connection.py`) |
+| Port 8001 = plain `ws`, port 8002 = `wss` (TLS); the token is sent only on 8002 | S |
+| The library disables certificate verification on 8002 | S; whether the cert is self-signed and stable: ? (P-0) |
+| The `name` parameter is encoded by a helper (believed base64 of the client name) | ? (helper not read; P-0) |
+| First connection: the TV shows a prompt; on accept the first event `ms.channel.connect` carries `data.token` | S |
+| Denied → event `ms.channel.unauthorized`; the socket may also just close | S |
+| Some TVs ask on every connection unless "Access Notification: First time only" is set | S (README) |
+| Connections across subnets/VLANs are refused by the TV | S |
+
+## 4.3 Messages (client → TV)
+
+| Purpose | Shape | Status |
+| --- | --- | --- |
+| Key tap | `{"method":"ms.remote.control","params":{"Cmd":"Click","DataOfCmd":"KEY_VOLUP","Option":"false","TypeOfRemote":"SendRemoteKey"}}` | S (params); outer envelope ? (command.py not read) |
+| Key hold | `Cmd":"Press"` … later `"Release"` | S |
+| Text | `TypeOfRemote:"SendInputString"`, `Cmd`=base64(UTF-8), `DataOfCmd:"base64"`; some TVs need a broadcast `custom.remote.textReceived` first; `SendInputEnd` to finish | S |
+| Launch app | `ms.channel.emit` with `{"event":"ed.apps.launch","to":"host","data":{"action_type":"DEEP_LINK"\|"NATIVE_LAUNCH","appId":…,"metaTag":…}}` | S |
+| List installed apps | `ms.channel.emit` `ed.installedApp.get` (not on all TVs) | S |
+| Power | `KEY_POWER` click (toggle). Frame TVs: long press toggles Art mode; HA sends 40 presses + release | S |
+
+## 4.4 REST (port 8001 http / 8002 https)
+
+| Fact | Status |
+| --- | --- |
+| `GET /api/v2/` returns device info (name, model…) | S |
+| `device.PowerState == "on"` exists on some models; HA prefers it because opening a socket can wake some TVs | S |
+| `GET/POST/DELETE /api/v2/applications/<id>` status/run/close | S |
+
+## 4.5 Discovery, power on
+
+| Fact | Status |
+| --- | --- |
+| Discovery by SSDP/UPnP (service type to confirm) | ? (HA manifest not read; P-0) |
+| Power on only by Wake-on-LAN, needs the TV setting and the MAC address | S |
+
+## 4.6 Key map (draft, to verify in P-0)
+
+| Remote key | Android TV keycode | Samsung |
+| --- | --- | --- |
+| Power | 26 | KEY_POWER |
+| Up / Down / Left / Right / OK | 19 / 20 / 21 / 22 / 23 | KEY_UP / KEY_DOWN / KEY_LEFT / KEY_RIGHT / KEY_ENTER |
+| Back / Home | 4 / 3 | KEY_RETURN / KEY_HOME |
+| Menu / TV settings | 82 / 176 | KEY_MENU / KEY_TOOLS (?) |
+| Volume + / − / Mute | 24 / 25 / 164 | KEY_VOLUP / KEY_VOLDOWN / KEY_MUTE |
+| Channel + / − | 166 / 167 | KEY_CHUP / KEY_CHDOWN |
+| Play-pause / Info / Guide / Input | 85 / 165 / 172 / 178 | KEY_PLAY_BACK (?) / KEY_INFO / KEY_GUIDE / KEY_SOURCE |
+
+## 4.7 What P-0 must answer on the real TV
+
+1. Model code and year; Tizen version; does `/api/v2/` report `PowerState`, `TokenAuthSupport`, `FrameTVSupport`?
+2. Does 8002 + token work; is the token stable across app restarts and TV restarts?
+3. Is the TLS certificate the same across TV restarts (can we pin it)?
+4. Every key in 4.6; hold repeat for volume and arrows.
+5. Text into YouTube search; do we get an IME event when a field opens?
+6. Netflix / YouTube / Disney+ / Prime app ids launch.
+7. SSDP: what search target answers; does mDNS show anything?
+8. What happens when the TV is in standby: socket refused, accepted, or wakes the TV?
