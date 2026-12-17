@@ -30,7 +30,17 @@ class PairingNavigationTest {
             nav = rememberNavController()
             NavHost(nav, startDestination = start) {
                 composable(Routes.REMOTE) { Text("remote screen") }
-                composable(Routes.DISCOVER) { Text("discover screen") }
+                composable(
+                    Routes.DISCOVER,
+                    arguments =
+                        listOf(
+                            navArgument("platform") {
+                                type = NavType.StringType
+                                nullable = true
+                                defaultValue = null
+                            },
+                        ),
+                ) { Text("discover screen") }
                 composable(Routes.PAIR) { Text("pair screen") }
             }
         }
@@ -49,9 +59,16 @@ class PairingNavigationTest {
     @Test
     fun `adding another TV from the remote lands on the remote`() =
         run(Routes.REMOTE) {
-            it.navigate(Routes.DISCOVER)
+            it.navigate(Routes.discover(null))
             it.navigate(Routes.pair("192.168.1.5", "TCL"))
         }
+
+    @Test
+    fun `the type picker leads to a search for that type, and Samsung pairing has its own route`() {
+        assertEquals("discover", Routes.discover(null))
+        assertEquals("discover?platform=SAMSUNG", Routes.discover(io.github.tomerar.freetvremote.core.TvPlatform.SAMSUNG))
+        assertEquals("pair-samsung/192.168.68.53/Samsung%207%20Series", Routes.samsungPair("192.168.68.53", "Samsung 7 Series"))
+    }
 
     @Test
     fun `the pairing route carries the host, the name and the optional network name`() {
@@ -66,7 +83,17 @@ class PairingNavigationTest {
         compose.setContent {
             nav = rememberNavController()
             NavHost(nav, startDestination = Routes.DISCOVER) {
-                composable(Routes.DISCOVER) { Text("discover screen") }
+                composable(
+                    Routes.DISCOVER,
+                    arguments =
+                        listOf(
+                            navArgument("platform") {
+                                type = NavType.StringType
+                                nullable = true
+                                defaultValue = null
+                            },
+                        ),
+                ) { Text("discover screen") }
                 composable(
                     Routes.PAIR,
                     arguments =

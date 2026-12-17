@@ -14,6 +14,8 @@ import kotlinx.coroutines.launch
 class ShortcutLauncher(
     private val scope: CoroutineScope,
     private val launchApp: suspend (String) -> Boolean,
+    /** What to open for a shortcut on the current TV (a link or an app id); `null` when it has nothing to open there. */
+    private val target: (AppShortcut) -> String? = { it.link },
 ) {
     private val _notSent = MutableSharedFlow<String>(extraBufferCapacity = BUFFER)
 
@@ -22,7 +24,8 @@ class ShortcutLauncher(
 
     fun launch(shortcut: AppShortcut) {
         scope.launch {
-            if (!launchApp(shortcut.link)) _notSent.tryEmit(shortcut.name)
+            val what = target(shortcut)
+            if (what == null || !launchApp(what)) _notSent.tryEmit(shortcut.name)
         }
     }
 

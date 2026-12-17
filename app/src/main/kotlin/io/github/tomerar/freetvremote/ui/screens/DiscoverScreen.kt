@@ -51,6 +51,7 @@ import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import io.github.tomerar.freetvremote.R
+import io.github.tomerar.freetvremote.core.TvPlatform
 import io.github.tomerar.freetvremote.ui.DiscoverViewModel
 import io.github.tomerar.freetvremote.ui.LocalAppContainer
 import io.github.tomerar.freetvremote.ui.LocalNetworkPermission
@@ -72,15 +73,18 @@ private const val MAX_OCTET = 255
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun DiscoverScreen(
+    platform: TvPlatform?,
     onBack: (() -> Unit)?,
-    onPair: (host: String, name: String, serviceName: String?) -> Unit,
+    onPair: (host: String, name: String, serviceName: String?, platform: TvPlatform) -> Unit,
     onOpenRemote: () -> Unit,
 ) {
     val container = LocalAppContainer.current
-    val vm: DiscoverViewModel = viewModel(factory = simpleFactory { DiscoverViewModel(container) })
+    val vm: DiscoverViewModel =
+        viewModel(key = "discover-${platform ?: "all"}", factory = simpleFactory { DiscoverViewModel(container, platform) })
     val state by vm.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
-    val defaultName = stringResource(R.string.discover_device_default_name)
+    val defaultName =
+        stringResource(if (platform == TvPlatform.SAMSUNG) R.string.platform_samsung else R.string.discover_device_default_name)
     var granted by remember { mutableStateOf(LocalNetworkPermission.isGranted(context)) }
     var askedOnce by remember { mutableStateOf(false) }
     val launcher =
@@ -120,9 +124,9 @@ fun DiscoverScreen(
                 items(state.saved, key = { "saved-" + it.id }) { tv ->
                     DeviceRow(
                         name = tv.name,
-                        host = tv.host,
+                        host = "${platformLabel(tv.platform)} · ${tv.host}",
                         badge = if (state.isNearby(tv)) R.string.discover_nearby_badge else null,
-                        onClick = { vm.choose(tv.host, tv.name, tv.serviceName, onPair, onOpenRemote) },
+                        onClick = { vm.choose(tv.host, tv.name, tv.serviceName, tv.platform, onPair, onOpenRemote) },
                     )
                 }
                 item { SectionHeader(R.string.discover_available_title) }
@@ -149,12 +153,15 @@ fun DiscoverScreen(
                         onSearch = vm::startScan,
                     )
                 }
-                items(state.available, key = { it.name + it.host }) { device ->
+                items(state.available, key = { it.platform.name + it.name + it.host }) { device ->
                     DeviceRow(
                         name = device.name,
-                        host = device.host,
+                        host = "${platformLabel(device.platform)} · ${device.host}",
                         badge = null,
-                        onClick = { vm.choose(device.host, device.name, device.name, onPair, onOpenRemote) },
+                        onClick = {
+                            val service = device.name.takeIf { device.platform == TvPlatform.ANDROID_TV }
+                            vm.choose(device.host, device.name, service, device.platform, onPair, onOpenRemote)
+                        },
                     )
                 }
                 if ((state.phase == ScanPhase.DONE || state.phase == ScanPhase.FAILED) && state.available.isNotEmpty()) {
@@ -165,7 +172,7 @@ fun DiscoverScreen(
             }
             item {
                 val nothingFound = (state.phase == ScanPhase.DONE || state.phase == ScanPhase.FAILED) && state.devices.isEmpty()
-                ManualEntry(forceOpen = nothingFound, onPair = { host -> vm.choose(host, defaultName, null, onPair, onOpenRemote) })
+                ManualEntry(forceOpen = nothingFound, onPair = { host -> vm.choose(host, defaultName, null, null, onPair, onOpenRemote) })
             }
         }
     }

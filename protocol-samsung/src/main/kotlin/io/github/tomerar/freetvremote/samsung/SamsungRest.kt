@@ -22,11 +22,17 @@ public data class SamsungDeviceInfo(
     val powerState: String?,
     val tokenAuthSupport: Boolean?,
     val frameTv: Boolean?,
+    /** `Samsung SmartTV` for a TV (other Samsung devices answer the same search). */
+    val type: String? = null,
 ) {
+    /** A TV, or a device that does not say what it is (older TVs). */
+    val isTv: Boolean get() = type == null || type.contains("TV", ignoreCase = true)
+
     public companion object {
         public fun parse(json: String): SamsungDeviceInfo? =
             runCatching {
-                val device = Json.parseToJsonElement(json).jsonObject["device"]?.jsonObject ?: JsonObject(emptyMap())
+                val root = Json.parseToJsonElement(json).jsonObject
+                val device = root["device"]?.jsonObject ?: JsonObject(emptyMap())
 
                 fun text(key: String) = device[key]?.jsonPrimitive?.contentOrNull
 
@@ -39,6 +45,7 @@ public data class SamsungDeviceInfo(
                     powerState = text("PowerState"),
                     tokenAuthSupport = flag("TokenAuthSupport"),
                     frameTv = flag("FrameTVSupport"),
+                    type = text("type") ?: root["type"]?.jsonPrimitive?.contentOrNull,
                 )
             }.getOrNull()
     }

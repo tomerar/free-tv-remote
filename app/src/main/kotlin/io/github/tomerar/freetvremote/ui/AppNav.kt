@@ -11,12 +11,15 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import io.github.tomerar.freetvremote.core.TvPlatform
 import io.github.tomerar.freetvremote.ui.screens.DiagnosticsScreen
 import io.github.tomerar.freetvremote.ui.screens.DiscoverScreen
 import io.github.tomerar.freetvremote.ui.screens.PairScreen
 import io.github.tomerar.freetvremote.ui.screens.RemoteScreen
+import io.github.tomerar.freetvremote.ui.screens.SamsungPairScreen
 import io.github.tomerar.freetvremote.ui.screens.SettingsScreen
 import io.github.tomerar.freetvremote.ui.screens.ShortcutsScreen
+import io.github.tomerar.freetvremote.ui.screens.TvTypeScreen
 import io.github.tomerar.freetvremote.ui.screens.TvsScreen
 
 /** Replaces the whole back stack (onboarding, "add a TV", pairing) with the remote. */
@@ -28,12 +31,19 @@ internal fun NavController.showRemote() {
 
 internal object Routes {
     const val REMOTE = "remote"
-    const val DISCOVER = "discover"
+    const val TV_TYPE = "tv-type"
+    const val DISCOVER = "discover?platform={platform}"
     const val SETTINGS = "settings"
     const val TVS = "tvs"
     const val SHORTCUTS = "shortcuts"
     const val DIAGNOSTICS = "diagnostics"
     const val PAIR = "pair/{host}/{name}?service={service}"
+    const val SAMSUNG_PAIR = "pair-samsung/{host}/{name}"
+
+    /** The search for one type of TV, or every type when [platform] is `null`. */
+    fun discover(platform: TvPlatform?) = "discover" + (platform?.let { "?platform=${it.name}" } ?: "")
+
+    fun samsungPair(host: String, name: String) = "pair-samsung/${Uri.encode(host)}/${Uri.encode(name)}"
 
     fun pair(host: String, name: String, serviceName: String? = null) =
         "pair/${Uri.encode(host)}/${Uri.encode(name)}" + (serviceName?.let { "?service=${Uri.encode(it)}" } ?: "")
@@ -42,23 +52,73 @@ internal object Routes {
 /** [startOnboarding] is true when there is no saved TV yet. */
 @Composable
 fun AppNav(startOnboarding: Boolean, navController: NavHostController = rememberNavController()) {
-    val start = remember { if (startOnboarding) Routes.DISCOVER else Routes.REMOTE }
+    val container = LocalAppContainer.current
+    val start = remember { if (startOnboarding) Routes.TV_TYPE else Routes.REMOTE }
+    val openPairing = { host: String, name: String, service: String?, platform: TvPlatform ->
+        navController.navigate(
+            when (platform) {
+                TvPlatform.ANDROID_TV -> Routes.pair(host, name, service)
+                TvPlatform.SAMSUNG -> Routes.samsungPair(host, name)
+            },
+        )
+    }
     NavHost(navController = navController, startDestination = start) {
         composable(Routes.REMOTE) {
             RemoteScreen(
                 onOpenSettings = { navController.navigate(Routes.SETTINGS) },
-                onAddTv = { navController.navigate(Routes.DISCOVER) },
+                onAddTv = { navController.navigate(Routes.TV_TYPE) },
                 onManageTvs = { navController.navigate(Routes.TVS) },
                 onEditShortcuts = { navController.navigate(Routes.SHORTCUTS) },
-                onPairAgain = { host, name -> navController.navigate(Routes.pair(host, name)) },
+                onPairAgain = { host, name ->
+                    openPairing(
+                        host,
+                        name,
+                        null,
+                        container.remoteController.activeTv.value
+                            ?.platform ?: TvPlatform.ANDROID_TV,
+                    )
+                },
                 onOpenDiagnostics = { navController.navigate(Routes.DIAGNOSTICS) },
             )
         }
-        composable(Routes.DISCOVER) {
-            DiscoverScreen(
+        composable(Routes.TV_TYPE) {
+            TvTypeScreen(
                 onBack = if (navController.previousBackStackEntry != null) ({ navController.popBackStack() }) else null,
-                onPair = { host, name, service -> navController.navigate(Routes.pair(host, name, service)) },
+                onChoose = { platform -> navController.navigate(Routes.discover(platform)) },
+            )
+        }
+        composable(
+            Routes.DISCOVER,
+            arguments =
+                listOf(
+                    navArgument("platform") {
+                        type = NavType.StringType
+                        nullable = true
+                        defaultValue = null
+                    },
+                ),
+        ) { entry ->
+            val platform = entry.arguments?.getString("platform")?.let { name -> TvPlatform.entries.firstOrNull { it.name == name } }
+            DiscoverScreen(
+                platform = platform,
+                onBack = if (navController.previousBackStackEntry != null) ({ navController.popBackStack() }) else null,
+                onPair = openPairing,
                 onOpenRemote = { navController.showRemote() },
+            )
+        }
+        composable(
+            Routes.SAMSUNG_PAIR,
+            arguments =
+                listOf(
+                    navArgument("host") { type = NavType.StringType },
+                    navArgument("name") { type = NavType.StringType },
+                ),
+        ) { entry ->
+            SamsungPairScreen(
+                host = entry.arguments?.getString("host").orEmpty(),
+                name = entry.arguments?.getString("name").orEmpty(),
+                onBack = { navController.popBackStack() },
+                onPaired = { navController.showRemote() },
             )
         }
         composable(
@@ -95,7 +155,7 @@ fun AppNav(startOnboarding: Boolean, navController: NavHostController = remember
         }
         composable(Routes.DIAGNOSTICS) { DiagnosticsScreen(onBack = { navController.popBackStack() }) }
         composable(Routes.TVS) {
-            TvsScreen(onBack = { navController.popBackStack() }, onAddTv = { navController.navigate(Routes.DISCOVER) })
+            TvsScreen(onBack = { navController.popBackStack() }, onAddTv = { navController.navigate(Routes.TV_TYPE) })
         }
         composable(Routes.SHORTCUTS) { ShortcutsScreen(onBack = { navController.popBackStack() }) }
     }

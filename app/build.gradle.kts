@@ -174,6 +174,7 @@ kotlin {
 
 dependencies {
     implementation(project(":protocol"))
+    implementation(project(":protocol-samsung"))
 
     implementation(platform(libs.compose.bom))
     implementation(libs.compose.ui)
@@ -200,8 +201,7 @@ dependencies {
     testImplementation(libs.compose.ui.test.junit4)
     debugImplementation(libs.compose.ui.test.manifest)
     testImplementation(testFixtures(project(":protocol")))
-    // The Samsung probe exists only in debug builds (docs/specs/samsung, phase P-0).
-    debugImplementation(project(":protocol-samsung"))
+    testImplementation(testFixtures(project(":protocol-samsung")))
 }
 
 detekt {

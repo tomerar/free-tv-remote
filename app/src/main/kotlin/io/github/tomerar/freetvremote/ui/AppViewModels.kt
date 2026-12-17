@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import io.github.tomerar.freetvremote.AppContainer
 import io.github.tomerar.freetvremote.R
 import io.github.tomerar.freetvremote.core.ConnectionState
+import io.github.tomerar.freetvremote.core.TvPlatform
 import io.github.tomerar.freetvremote.core.TvState
 import io.github.tomerar.freetvremote.data.AppSettings
 import io.github.tomerar.freetvremote.data.AppShortcut
@@ -21,10 +22,14 @@ import io.github.tomerar.freetvremote.remote.KeyGestures
 import io.github.tomerar.freetvremote.remote.KeyboardDraftController
 import io.github.tomerar.freetvremote.remote.PairingCoordinator
 import io.github.tomerar.freetvremote.remote.PairingState
+import io.github.tomerar.freetvremote.remote.SamsungPairingCoordinator
+import io.github.tomerar.freetvremote.remote.SamsungPairingState
 import io.github.tomerar.freetvremote.remote.ShortcutLauncher
+import io.github.tomerar.freetvremote.samsung.SamsungRest
 import io.github.tomerar.freetvremote.timer.SleepTimer
 import io.github.tomerar.freetvremote.timer.SleepTimerLimits
 import io.github.tomerar.freetvremote.timer.SleepTimerResult
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
@@ -40,6 +45,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 
 val LocalAppContainer = staticCompositionLocalOf<AppContainer> { error("AppContainer not provided") }
@@ -136,7 +142,9 @@ class RemoteViewModel(
                 sleepTimerState,
             ) { shortcuts, settings, timer -> Triple(shortcuts, settings, timer) },
         ) { active, tvs, connection, tv, rest ->
-            RemoteUiState(active, tvs, connection, tv.first, tv.second, rest.first, rest.second, rest.third)
+            // Only the app keys that can open something on this kind of TV.
+            val shortcuts = rest.first.filter { it.targetFor(active?.platform ?: TvPlatform.ANDROID_TV) != null }
+            RemoteUiState(active, tvs, connection, tv.first, tv.second, shortcuts, rest.second, rest.third)
         }.state(viewModelScope, RemoteUiState())
 
     val volumeKeys get() = container.volumeKeys
@@ -145,7 +153,10 @@ class RemoteViewModel(
         viewModelScope.launch { controller.pressKey(code) }
     }
 
-    private val shortcuts = ShortcutLauncher(viewModelScope, controller::launchApp)
+    private val shortcuts =
+        ShortcutLauncher(viewModelScope, controller::launchApp) { shortcut ->
+            shortcut.targetFor(controller.activeTv.value?.platform ?: TvPlatform.ANDROID_TV)
+        }
 
     /** Names of shortcuts that could not be sent, for a short message. */
     val shortcutNotSent = shortcuts.notSent
@@ -176,10 +187,13 @@ data class DiscoverUiState(
     val saved: List<SavedTv> = emptyList(),
 ) {
     /** Found TVs that are not saved yet: the ones that can be paired. */
-    val available: List<DiscoveredTv> get() = devices.filter { found -> saved.none { it.host == found.host } }
+    val available: List<DiscoveredTv> get() =
+        devices.filter { found ->
+            saved.none { it.host == found.host && it.platform == found.platform }
+        }
 
     /** A saved TV that answered the search is shown as found on the network. */
-    fun isNearby(tv: SavedTv): Boolean = devices.any { it.host == tv.host }
+    fun isNearby(tv: SavedTv): Boolean = devices.any { it.host == tv.host && it.platform == tv.platform }
 }
 
 /**
@@ -195,14 +209,20 @@ class DiscoverViewModel(
     /** Is the device at this address the saved TV (does it present the pinned key)? */
     private val confirmSameTv: suspend (tv: SavedTv, host: String) -> Boolean = { _, _ -> false },
     private val recordAddress: suspend (id: String, host: String, serviceName: String?) -> Unit = { _, _, _ -> },
+    /** Which type the user picked; `null` searches for every type. */
+    val platform: TvPlatform? = null,
+    /** Asks a typed address whether it is a Samsung TV (its device-info page answers). */
+    private val isSamsung: suspend (host: String) -> Boolean = { false },
 ) : ViewModel() {
-    constructor(container: AppContainer) : this(
-        container.discovery,
-        container.tvRepository.tvs,
+    constructor(container: AppContainer, platform: TvPlatform?) : this(
+        container.discoveryFor(platform),
+        container.tvRepository.tvs.map { all -> if (platform == null) all else all.filter { it.platform == platform } },
         log = { container.eventLog.log("Discovery", it) },
         selectTv = container.remoteController::selectTv,
         confirmSameTv = { tv, host -> confirmPinnedTv(container.identityProvider.get(), host, tv.remotePort, tv.pinBytes) },
         recordAddress = container.tvRepository::updateAddress,
+        platform = platform,
+        isSamsung = { host -> container.samsungRest.deviceInfo(SamsungRest.infoUrl(host))?.isTv == true },
     )
 
     private val scan = MutableStateFlow(DiscoverUiState())
@@ -259,7 +279,10 @@ class DiscoverViewModel(
      * hijacks a saved entry.
      */
     private suspend fun recognizeSavedTvs(found: List<DiscoveredTv>) {
-        for (action in matchKnownTvs(savedTvs.first(), found)) {
+        // The address check speaks the Android TV protocol, so only Android TVs are moved to a new address this way.
+        val androidSaved = savedTvs.first().filter { it.platform == TvPlatform.ANDROID_TV }
+        val androidFound = found.filter { it.platform == TvPlatform.ANDROID_TV }
+        for (action in matchKnownTvs(androidSaved, androidFound)) {
             if (!handled.add("${action.saved.id}@${action.found.host}")) continue
             val where = maskHost(action.found.host)
             when (action) {
@@ -288,13 +311,16 @@ class DiscoverViewModel(
         host: String,
         name: String,
         serviceName: String?,
-        onPair: (host: String, name: String, serviceName: String?) -> Unit,
+        found: TvPlatform?,
+        onPair: (host: String, name: String, serviceName: String?, platform: TvPlatform) -> Unit,
         onOpenRemote: () -> Unit,
     ) {
         viewModelScope.launch {
-            val saved = savedTvs.first().firstOrNull { it.host == host }
+            // A typed address with no type picked: a Samsung TV answers its device-info page; anything else is Android TV.
+            val type = found ?: platform ?: if (isSamsung(host)) TvPlatform.SAMSUNG else TvPlatform.ANDROID_TV
+            val saved = savedTvs.first().firstOrNull { it.host == host && it.platform == type }
             if (saved == null) {
-                onPair(host, name, serviceName)
+                onPair(host, name, serviceName, type)
             } else {
                 stopScan()
                 selectTv(saved.id)
@@ -352,6 +378,33 @@ class PairViewModel(
     }
 }
 
+class SamsungPairViewModel(
+    container: AppContainer,
+    val host: String,
+    val name: String,
+) : ViewModel() {
+    private val coordinator =
+        SamsungPairingCoordinator(
+            viewModelScope,
+            container.tvRepository,
+            container.tokenStore,
+            pair = { container.samsungPairing.pair(it) },
+            log = { container.eventLog.log("Pairing", it) },
+        )
+
+    val state: StateFlow<SamsungPairingState> = coordinator.state
+
+    init {
+        coordinator.start(name, host)
+    }
+
+    fun retry() = coordinator.start(name, host)
+
+    override fun onCleared() {
+        coordinator.cancel()
+    }
+}
+
 class TvsViewModel(
     private val container: AppContainer,
 ) : ViewModel() {
@@ -370,7 +423,10 @@ class TvsViewModel(
     }
 
     fun remove(id: String) {
-        viewModelScope.launch { container.tvRepository.remove(id) }
+        viewModelScope.launch {
+            container.tvRepository.remove(id)
+            withContext(Dispatchers.IO) { container.tokenStore.remove(id) } // a removed TV keeps no secret
+        }
     }
 }
 

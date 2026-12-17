@@ -4,6 +4,7 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
+import io.github.tomerar.freetvremote.core.TvPlatform
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
@@ -38,14 +39,16 @@ class TvRepository(
         remotePort: Int,
         pairingPort: Int,
         serviceName: String? = null,
+        platform: TvPlatform = TvPlatform.ANDROID_TV,
+        model: String? = null,
     ): SavedTv {
         var saved: SavedTv? = null
         store.edit { prefs ->
             val all = decode(prefs[TVS_KEY])
             // Same address, or the same network name (the TV moved to a new address): this is a re-pairing.
             val existing =
-                all.firstOrNull { it.host == host && it.remotePort == remotePort }
-                    ?: serviceName?.let { svc -> all.firstOrNull { it.serviceName == svc } }
+                all.firstOrNull { it.host == host && it.remotePort == remotePort && it.platform == platform }
+                    ?: serviceName?.let { svc -> all.firstOrNull { it.serviceName == svc && it.platform == platform } }
             val entry =
                 SavedTv(
                     id = existing?.id ?: UUID.randomUUID().toString(),
@@ -55,6 +58,8 @@ class TvRepository(
                     remotePort = remotePort,
                     pairingPort = pairingPort,
                     serviceName = serviceName ?: existing?.serviceName,
+                    platform = platform,
+                    model = model ?: existing?.model,
                 )
             prefs[TVS_KEY] = AppJson.encodeToString(listSerializer, all.filterNot { it.id == entry.id } + entry)
             prefs[LAST_USED_KEY] = entry.id

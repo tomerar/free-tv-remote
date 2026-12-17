@@ -357,7 +357,16 @@ private fun TvMenu(
     DropdownMenu(expanded = expanded, onDismissRequest = onDismiss) {
         state.tvs.forEach { tv ->
             DropdownMenuItem(
-                text = { Text(tv.name) },
+                text = {
+                    Column {
+                        Text(tv.name)
+                        Text(
+                            platformLabel(tv.platform),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                },
                 onClick = { onSwitch(tv.id) },
                 trailingIcon = { if (tv.id == state.activeTv?.id) Icon(Icons.Filled.Check, contentDescription = null) },
             )

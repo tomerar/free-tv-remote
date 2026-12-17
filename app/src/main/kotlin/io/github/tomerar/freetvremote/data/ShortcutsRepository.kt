@@ -57,7 +57,14 @@ class ShortcutsRepository(
 
     private fun decode(raw: String?): List<AppShortcut> {
         val stored = if (raw.isNullOrEmpty()) null else runCatching { AppJson.decodeFromString(serializer, raw) }.getOrNull()
-        return stored ?: AppShortcut.defaults
+        // Built-ins saved before Samsung support have no Samsung id yet: take it from the current defaults.
+        return stored?.map { shortcut ->
+            if (shortcut.builtIn && shortcut.samsungAppId == null) {
+                shortcut.copy(samsungAppId = AppShortcut.defaults.firstOrNull { it.id == shortcut.id }?.samsungAppId)
+            } else {
+                shortcut
+            }
+        } ?: AppShortcut.defaults
     }
 
     private companion object {

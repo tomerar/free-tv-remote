@@ -239,4 +239,22 @@
     <string name="timer_subtitle_running">Timer for %1$s</string>
     <string name="timer_unit_minutes">minutes</string>
     <string name="timer_alarm_note">Android shows an alarm icon while the timer runs.</string>
+
+    <!-- TV types (Samsung support) -->
+    <string name="type_title">What kind of TV is it?</string>
+    <string name="type_intro">Pick the kind of TV. You can add more TVs of any kind later.</string>
+    <string name="type_android">Android TV / Google TV</string>
+    <string name="type_android_desc">TCL, Sony, Philips, Xiaomi, Hisense, Haier, NVIDIA Shield, Chromecast with Google TV…</string>
+    <string name="type_samsung">Samsung</string>
+    <string name="type_samsung_desc">Smart TVs from 2016 and newer</string>
+    <string name="type_beta">Beta</string>
+    <string name="type_unsure">I\'m not sure – search for both</string>
+    <string name="platform_android">Android TV</string>
+    <string name="platform_samsung">Samsung</string>
+    <string name="samsung_allow_button">Allow</string>
+    <string name="samsung_pair_waiting">Look at your TV and choose Allow with the TV\'s own remote.</string>
+    <string name="samsung_pair_waiting_hint">The phone and the TV must be on the same Wi-Fi network. If the TV does not ask, it may block new devices: on the TV open Settings › General › External Device Manager › Device Connection Manager.</string>
+    <string name="samsung_pair_denied">The TV did not allow this phone. Try again and choose Allow on the TV. If it does not ask any more, remove this phone from the TV\'s Device Connection Manager list.</string>
+    <string name="samsung_pair_no_answer">Nobody answered on the TV in time. Try again and choose Allow on the TV.</string>
+    <string name="samsung_pair_unreachable">Could not reach the TV. Make sure it is on and that the phone and the TV are on the same Wi-Fi network (not a guest network).</string>
 </resources>

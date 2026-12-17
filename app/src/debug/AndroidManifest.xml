@@ -3,10 +3,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
-    <!-- The TV's device-info page and plain channel are http / ws on port 8001. -->
-    <application
-        android:usesCleartextTraffic="true"
-        tools:ignore="UnusedAttribute">
+    <application>
         <activity
             android:name=".lab.SamsungLabActivity"
             android:exported="true"

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Samsung TVs answer their device-info page (model, power state) only over plain HTTP on port 8001 of the TV itself.
+  The app talks to nothing but TVs on the local network: Android TV over TLS (6466/6467), Samsung over TLS (8002)
+  plus this one page. It has no internet traffic at all. See docs/PRIVACY_AND_SECURITY.md.
+-->
+<network-security-config xmlns:tools="http://schemas.android.com/tools">
+    <base-config
+        cleartextTrafficPermitted="true"
+        tools:ignore="InsecureBaseConfiguration" />
+</network-security-config>

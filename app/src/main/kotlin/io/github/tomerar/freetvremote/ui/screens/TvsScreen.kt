@@ -134,7 +134,7 @@ private fun TvRow(tv: SavedTv, active: Boolean, onSelect: () -> Unit, onRename: 
             Column(Modifier.weight(1f).padding(horizontal = 16.dp)) {
                 Text(tv.name, style = MaterialTheme.typography.titleMedium)
                 Text(
-                    text = if (active) stringResource(R.string.tvs_active) else tv.host,
+                    text = platformLabel(tv.platform) + " · " + if (active) stringResource(R.string.tvs_active) else tv.host,
                     style = MaterialTheme.typography.bodySmall,
                 )
             }

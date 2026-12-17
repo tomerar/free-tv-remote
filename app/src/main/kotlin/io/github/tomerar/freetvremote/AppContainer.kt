@@ -6,19 +6,29 @@ import android.provider.Settings
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.preferencesDataStore
+import io.github.tomerar.freetvremote.core.TvPlatform
 import io.github.tomerar.freetvremote.data.SettingsRepository
 import io.github.tomerar.freetvremote.data.ShortcutsRepository
 import io.github.tomerar.freetvremote.data.TvRepository
 import io.github.tomerar.freetvremote.diagnostics.EventLog
+import io.github.tomerar.freetvremote.discovery.CombinedTvDiscovery
 import io.github.tomerar.freetvremote.discovery.NsdTvDiscovery
+import io.github.tomerar.freetvremote.discovery.SamsungTvDiscovery
 import io.github.tomerar.freetvremote.discovery.TvDiscovery
 import io.github.tomerar.freetvremote.protocol.tls.IdentityStore
 import io.github.tomerar.freetvremote.remote.DefaultSessionFactory
 import io.github.tomerar.freetvremote.remote.IdentityProvider
+import io.github.tomerar.freetvremote.remote.PlatformSessionFactory
 import io.github.tomerar.freetvremote.remote.RemoteController
+import io.github.tomerar.freetvremote.remote.SamsungSessionFactory
+import io.github.tomerar.freetvremote.remote.SessionFactory
 import io.github.tomerar.freetvremote.remote.StoredIdentityProvider
 import io.github.tomerar.freetvremote.remote.TvShutdownUseCase
+import io.github.tomerar.freetvremote.samsung.SamsungPairing
+import io.github.tomerar.freetvremote.samsung.SamsungRest
+import io.github.tomerar.freetvremote.security.FileTokenStore
 import io.github.tomerar.freetvremote.security.KeystoreKeyProtector
+import io.github.tomerar.freetvremote.security.TokenStore
 import io.github.tomerar.freetvremote.timer.AlarmSleepTimerScheduler
 import io.github.tomerar.freetvremote.timer.SleepTimerClock
 import io.github.tomerar.freetvremote.timer.SleepTimerManager
@@ -30,6 +40,7 @@ import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import okhttp3.OkHttpClient
 import java.io.File
 
 private val Context.appDataStore: DataStore<Preferences> by preferencesDataStore(name = "free_tv_remote")
@@ -61,15 +72,42 @@ class AppContainer(
             IdentityStore(File(appContext.noBackupFilesDir, "client_identity.bin"), KeystoreKeyProtector()),
         )
 
+    /** Android TV / Google TV search (mDNS). */
     val discovery: TvDiscovery = NsdTvDiscovery(appContext)
 
+    /** The TV's own device-info page (Samsung): name, model, power state. Plain HTTP on the TV's port 8001. */
+    val samsungRest = SamsungRest(OkHttpClient())
+
+    /** Samsung search (SSDP, then the device-info page for name and model). */
+    val samsungDiscovery: TvDiscovery = SamsungTvDiscovery(deviceInfo = { samsungRest.deviceInfo(SamsungRest.infoUrl(it)) })
+
+    /** The search for the type of TV the user picked; `null` ("I'm not sure") searches for every type at once. */
+    fun discoveryFor(platform: TvPlatform?): TvDiscovery =
+        when (platform) {
+            TvPlatform.ANDROID_TV -> discovery
+            TvPlatform.SAMSUNG -> samsungDiscovery
+            null -> CombinedTvDiscovery(listOf(discovery, samsungDiscovery)) { eventLog.log("Discovery", it) }
+        }
+
+    /** Pairs with a Samsung TV (the Allow question on the TV). */
+    val samsungPairing = SamsungPairing()
+
     val volumeKeys = VolumeKeyRouter()
+
+    /** Tokens handed out by Samsung TVs: encrypted, not backed up, never logged. */
+    val tokenStore: TokenStore = FileTokenStore(File(appContext.noBackupFilesDir, "tv_tokens.bin"), KeystoreKeyProtector(TOKENS_KEY_ALIAS))
+
+    val sessionFactory: SessionFactory =
+        PlatformSessionFactory(
+            androidTv = DefaultSessionFactory(identityProvider, log = { eventLog.log("Connection", it) }),
+            samsung = SamsungSessionFactory(tokenStore, log = { eventLog.log("Connection", it) }),
+        )
 
     val remoteController =
         RemoteController(
             appScope,
             tvRepository,
-            DefaultSessionFactory(identityProvider, log = { eventLog.log("Connection", it) }),
+            sessionFactory,
             log = { eventLog.log("Connection", it) },
         )
 
@@ -88,7 +126,7 @@ class AppContainer(
                     appScope,
                     tvRepository,
                     remoteController,
-                    DefaultSessionFactory(identityProvider, log = { eventLog.log("Connection", it) }),
+                    sessionFactory,
                     log = { eventLog.log("Sleep timer", it) },
                 ),
             clock =
@@ -110,4 +148,8 @@ class AppContainer(
             SystemClock::elapsedRealtime,
             log = { eventLog.log("Sleep timer", it) },
         )
+
+    private companion object {
+        const val TOKENS_KEY_ALIAS = "free_tv_remote_tokens"
+    }
 }
