@@ -1,0 +1,1 @@
+Samsung support is no longer a beta: verified on two Samsung TVs (search, Allow pairing, the remote, the sleep timer). Clearer README and docs, and the diagnostics log now notes when the sleep timer's alarm becomes exact.

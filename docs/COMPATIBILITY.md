@@ -2,14 +2,16 @@
 
 ## In one sentence
 
-Free TV Remote works with **Android TV and Google TV devices** and, as a **beta since v0.5.0, Samsung smart TVs
-from 2016 and newer** (Tizen), with an **Android phone**. It does not work with LG (webOS) TVs.
+Free TV Remote works with **Android TV and Google TV devices** and **Samsung smart TVs from 2016 and newer**
+(Tizen, since v0.5.0), with an **Android phone**. It does not work with LG (webOS) TVs.
 
 ## What has been verified
 
 | Device | Phone | What was checked | By | Evidence |
 | --- | --- | --- | --- | --- |
 | **TCL Google TV** (exact model not recorded) | Android phone | Pairing with the on-screen code, connecting, navigating, volume, and the live status card (TV on, volume, current app) | The maintainer, hands-on | Informal: screenshots shared during development. **Not** the full checklist |
+| **Samsung UE65RU7100** (65", 2019, Tizen) | OnePlus CPH2415, Android 15 | Search, pairing with Allow, connecting with the saved token, keys, power state, the sleep timer switching the TV off; earlier probe: app launch (Netflix) | The maintainer, hands-on (v0.5.0 and a debug probe) | Diagnostics logs shared during development. **Not** the full checklist |
+| **A second Samsung TV** (bedroom, model not recorded) | Same phone | Pairing, the remote, the sleep timer switching the TV off | The maintainer, hands-on (v0.5.0) | Informal report. **Not** the full checklist |
 
 What this means, and does not mean:
 
@@ -42,7 +44,7 @@ work:
 - Ports **6466** (remote) and **6467** (pairing) are reachable on the TV, and mDNS (`_androidtvremote2._tcp`) is
   not blocked if you want automatic discovery. You can always type the IP address instead.
 
-## Samsung (beta)
+## Samsung
 
 Samsung TVs run **Tizen**, not Android TV. Since v0.5.0 the app has a separate client for Samsung's own local
 remote protocol (a WebSocket on the TV's port 8002, the same one Samsung's phone apps use): no cloud, no account.
@@ -50,8 +52,8 @@ remote protocol (a WebSocket on the TV's port 8002, the same one Samsung's phone
 | | Status |
 | --- | --- |
 | **Models** | Smart TVs from **2016 and newer** (Tizen). 2014–2015 (H and J series) use an encrypted PIN protocol and earlier ones a legacy protocol; neither is supported |
-| **Probed on hardware** | **Samsung UE65RU7100** (65", 2019), with a debug probe: SSDP search, the Allow prompt and token, reconnecting with the token without a new prompt, keys (Home, arrows, volume taps and hold), `PowerState` and opening Netflix. See [specs/samsung/04-samsung-protocol.md](specs/samsung/04-samsung-protocol.md) |
-| **Not yet run on hardware** | The finished app's Samsung screens and flows (type picker, search, Allow screen, remote, status card, sleep timer, tile and widget). They are covered by automated tests against a simulated Samsung TV |
+| **Verified on hardware** | Two Samsung TVs (a UE65RU7100 from 2019 and a second model): search, pairing with Allow, the remote, the sleep timer. The protocol details (ports, token, keys, power state, app launch, SSDP) were first probed on the UE65RU7100; see [specs/samsung/04-samsung-protocol.md](specs/samsung/04-samsung-protocol.md) |
+| **Not yet checked on hardware** | Text input, every app key but Netflix, the Menu / Guide / Play-pause mapping, restarting the TV (certificate stability), the tile and widget on Samsung: checklist section S in [TESTING.md](../TESTING.md). They are covered by automated tests against a simulated Samsung TV |
 | **Not available** | Volume level and the current app in the status card (the TV does not send them on this channel), switching the TV **on** (Wake-on-LAN is not built yet), the keyboard's backspace key |
 
 What a Samsung TV needs: the phone and the TV on the **same Wi-Fi network** (a different network or a guest network

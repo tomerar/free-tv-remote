@@ -66,9 +66,9 @@ class HardwareChecklistDocsTest {
         // was not run on hardware.
         assertTrue(readme.contains("Not supported"))
         assertTrue(compatibility.contains("not promised", ignoreCase = true))
-        assertTrue(readme.contains("beta", ignoreCase = true))
-        assertTrue(readme.contains("have **not yet been run on that TV**"))
-        assertTrue(compatibility.contains("Not yet run on hardware"))
+        // Samsung: what the maintainer checked on real TVs, and what is still open.
+        assertTrue(readme.contains("Samsung UE65RU7100"))
+        assertTrue(compatibility.contains("Not yet checked on hardware"))
         // Result files may only exist together with an updated claim: today only the template and the index exist.
         val results = File(root, "docs/hardware-results").listFiles().orEmpty().map { it.name }
         assertEquals(setOf("README.md", "TEMPLATE.md"), results.toSet())

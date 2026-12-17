@@ -2,7 +2,7 @@
 
 ## TV types
 
-Adding a TV starts with **What kind of TV is it?**: *Android TV / Google TV*, *Samsung* (beta, smart TVs from 2016),
+Adding a TV starts with **What kind of TV is it?**: *Android TV / Google TV*, *Samsung* (smart TVs from 2016),
 or *I'm not sure*, which searches for both. The type is stored with each TV, so a home with both kinds uses one app:
 the title menu and My TVs show each TV's type, and switching TVs switches the connection.
 

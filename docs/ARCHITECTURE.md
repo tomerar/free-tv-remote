@@ -21,7 +21,7 @@ Four modules:
   the app's key vocabulary).
 - **`protocol`**: pure Kotlin/JVM, the **Android TV** client. Protobuf schema (Wire), message framing, the pairing
   secret, TLS identity and pinning, `PairingClient`, `RemoteSession` (implements `TvRemote`), and `FakeTv`.
-- **`protocol-samsung`**: pure Kotlin/JVM, the **Samsung** client (beta). OkHttp WebSocket on port 8002 with a
+- **`protocol-samsung`**: pure Kotlin/JVM, the **Samsung** client. OkHttp WebSocket on port 8002 with a
   pinned certificate, `SamsungRemote` (implements `TvRemote`), `SamsungPairing` (the Allow flow), the key map, the
   device-info call, an SSDP probe, and `FakeSamsungTv` for tests.
 - **`app`**: the Android app. Storage (DataStore, encrypted token store), discovery (mDNS for Android TV, SSDP for

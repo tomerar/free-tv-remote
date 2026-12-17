@@ -207,7 +207,7 @@ Set it from the moon icon at the top of the remote. Use a short time (1 to 3 min
 | P9 | Switch the open remote to another TV while the timer runs | The timer still acts on the TV it was started for |
 | P10 | Start a timer on a TV that is the one currently open, and one on a TV that is not | Record that the open TV keeps its connection (no second connection) and that the other is reached by a short extra one |
 
-### S. Samsung TVs (beta)
+### S. Samsung TVs
 Phone and TV on the **same Wi-Fi network**. Record the TV's model code (Settings > Support > About this TV) and
 software version.
 

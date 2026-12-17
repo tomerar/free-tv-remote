@@ -1,7 +1,8 @@
 # Spec: Samsung TV support (multi-platform remote)
 
-Status: **Implemented as a beta in v0.5.0** (P-0 to P-3; P-4 docs done). Remaining: the hardware checklist
-section S on the owner's Samsung, then on a second model before dropping "Beta".
+Status: **Done.** Shipped in v0.5.0; "Beta" dropped in v0.5.1 after the owner verified it on two Samsung TVs
+(pairing, the remote, the sleep timer). Open items live in the roadmap and KNOWN_LIMITATIONS (Wake-on-LAN, a TV
+that changed address, volume in the status card) and in TESTING.md section S.
 
 This folder is the single source of truth for adding Samsung (Tizen) TVs next to Android TV. Work follows the
 files in order. A phase starts only when the previous phase's exit criteria are met, and every decision that

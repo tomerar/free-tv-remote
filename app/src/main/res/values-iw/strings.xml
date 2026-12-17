@@ -248,7 +248,6 @@
     <string name="type_android_desc">‎TCL, Sony, Philips, Xiaomi, Hisense, Haier, NVIDIA Shield, Chromecast with Google TV…‎</string>
     <string name="type_samsung">סמסונג</string>
     <string name="type_samsung_desc">טלוויזיות חכמות מ-2016 ואילך</string>
-    <string name="type_beta">בטא</string>
     <string name="type_unsure">לא בטוחים? חיפוש בשני הסוגים</string>
     <string name="platform_android">Android TV</string>
     <string name="platform_samsung">סמסונג</string>

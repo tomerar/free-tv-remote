@@ -202,6 +202,7 @@ class SleepTimerManager(
     /** Stores [updated] if it differs from what is saved ([stored]) and sets its alarm and notification again. */
     private suspend fun rearm(stored: SleepTimer, updated: SleepTimer) {
         val timer = updated.copy(exact = scheduler.canScheduleExact)
+        if (timer.exact != stored.exact) log("the alarm is now ${if (timer.exact) "exact" else "approximate"}")
         if (timer != stored) repository.save(timer)
         scheduler.schedule(timer)
         notifications.showCountdown(timer)

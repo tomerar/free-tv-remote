@@ -247,7 +247,6 @@
     <string name="type_android_desc">TCL, Sony, Philips, Xiaomi, Hisense, Haier, NVIDIA Shield, Chromecast with Google TV…</string>
     <string name="type_samsung">Samsung</string>
     <string name="type_samsung_desc">Smart TVs from 2016 and newer</string>
-    <string name="type_beta">Beta</string>
     <string name="type_unsure">I\'m not sure – search for both</string>
     <string name="platform_android">Android TV</string>
     <string name="platform_samsung">Samsung</string>

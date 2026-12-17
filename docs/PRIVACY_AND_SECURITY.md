@@ -31,7 +31,7 @@
   are bound to the device identity.
 - **Certificate verification is never weakened** to make something work; the trust managers only record or pin.
 
-### Samsung TVs (beta)
+### Samsung TVs
 
 - **Pairing:** the app opens the TV's remote channel (TLS, port 8002) without a token; the TV asks the user to
   **Allow** it and then hands out a token. The TV's certificate is accepted this first time and its public key is

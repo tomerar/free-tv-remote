@@ -30,9 +30,9 @@ disconnected.
 
 See [COMPATIBILITY.md](COMPATIBILITY.md#lg).
 
-## Samsung support is a beta
+## What Samsung TVs do not offer (yet)
 
-- Probed on one TV (UE65RU7100, 2019); the finished app's Samsung screens have not yet been run on hardware.
+- Verified on two Samsung TVs by the maintainer, not on the full checklist (TESTING.md section S).
 - The status card shows the model and on/off, but **not volume or the current app**: the TV does not send them on
   the remote channel (Home Assistant reads volume over UPnP, which this app does not do).
 - **Switching the TV on** is not possible yet: a Samsung TV in standby closes the channel, and Wake-on-LAN is not

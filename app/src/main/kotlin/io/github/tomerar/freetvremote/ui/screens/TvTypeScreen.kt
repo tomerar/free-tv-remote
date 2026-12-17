@@ -92,7 +92,7 @@ internal fun TvTypeContent(onChoose: (TvPlatform?) -> Unit) {
             icon = Icons.Filled.ConnectedTv,
             title = stringResource(R.string.type_samsung),
             description = stringResource(R.string.type_samsung_desc),
-            badge = stringResource(R.string.type_beta),
+            badge = null,
             onClick = { onChoose(TvPlatform.SAMSUNG) },
         )
         TextButton(onClick = { onChoose(null) }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
