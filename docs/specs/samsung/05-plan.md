@@ -8,14 +8,18 @@ engineer and exclude waiting for hardware tests.
 | Task | Serves |
 | --- | --- |
 | Create `:protocol-samsung` with a minimal client: connect 8002, read token, send a key, send text, launch app, read `/api/v2/` | R-SAM-2..6 |
-| A **debug-build-only** "Samsung lab" screen (hidden in Settings > Diagnostics, not in release builds): IP field, Connect, a few keys, text box, app launch, and a dump of `/api/v2/` into the diagnostics log | 04 §4.7 |
+| A **debug-build-only** "Samsung lab": a separate launcher entry that exists only in the debug APK (`app/src/debug`, `debugImplementation(:protocol-samsung)`), so release builds contain none of it. IP field, device info, connect 8002/8001, keys, hold, text, app launch, app list, SSDP search, and a "Copy report" with identifiers removed | 04 §4.7 |
 | SSDP probe: send M-SEARCH for a few search targets and log who answers | R-SAM-1 |
 
 Exit gate: the owner runs the lab on the Samsung and sends the log; 04-samsung-protocol.md is updated with **H**
 marks; decisions on cert pinning, PowerState and discovery are written down. If the TV is H/J series (encrypted),
 stop and re-plan.
 
-Ships: a debug APK only (workflow dev build, not a release).
+Ships: the CI debug APK only (`io.github.tomerar.freetvremote.debug`, installs next to the released app), not a release.
+
+Status: built and tested in code (client, messages, SSDP parser, handshake against a fake); waiting for the owner's report.
+Note for P-3: the device-info page and port 8001 are cleartext HTTP/WS, so the release app will need a network security
+config that allows cleartext to local addresses only.
 
 ## P-1 Refactor to shell + units, no behaviour change (3–5 days) — N-1
 

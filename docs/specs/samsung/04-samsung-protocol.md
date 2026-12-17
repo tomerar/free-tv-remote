@@ -7,6 +7,12 @@ is written independently (DECISIONS entry in P-1).
 
 Legend: **S** = verified in a source, **H** = verified on the maintainer's TV (filled in P-0), **?** = unverified.
 
+## 4.0 The test TV
+
+The owner's TV: **UE65RU7100UXMI** (65", RU7100, 2019 model year; the 5th character of the model code is `R`, not
+`H`/`J`, so it is in the WebSocket range), software T-MSLDEUC-1510.0. Wired and Wi-Fi MAC addresses are known to the
+owner (needed only for Wake-on-LAN; not written into the repository).
+
 ## 4.1 Model coverage
 
 | Fact | Status |

@@ -1,0 +1,147 @@
+package io.github.tomerar.freetvremote.samsung
+
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asSharedFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.withTimeoutOrNull
+import okhttp3.HttpUrl
+import okhttp3.OkHttpClient
+import okhttp3.Request
+import okhttp3.Response
+import okhttp3.WebSocket
+import okhttp3.WebSocketListener
+import java.util.Base64
+
+/** How a connection attempt ended. */
+public sealed interface SamsungConnectResult {
+    /** The TV accepted this client. [token] is what it handed out (on the secure port), to send next time. */
+    public data class Connected(
+        val channel: SamsungChannel,
+        val token: String?,
+    ) : SamsungConnectResult
+
+    /** The user chose Deny on the TV, or the TV refused this client. */
+    public data object Denied : SamsungConnectResult
+
+    /** Nobody answered the "Allow" prompt in time. */
+    public data object TimedOut : SamsungConnectResult
+
+    /** The TV could not be reached, or the connection broke before the TV answered. */
+    public data class Failed(
+        val reason: String,
+    ) : SamsungConnectResult
+}
+
+/** An open remote-control channel to one Samsung TV. */
+public class SamsungChannel internal constructor() {
+    internal var socket: WebSocket? = null
+    private val _events = MutableSharedFlow<SamsungEvent>(extraBufferCapacity = EVENT_BUFFER)
+    private val _closed = MutableStateFlow(false)
+
+    /** Everything the TV sends after the connection was accepted. */
+    public val events: SharedFlow<SamsungEvent> = _events.asSharedFlow()
+
+    /** Becomes `true` once the TV or this side closed the channel. */
+    public val closed: StateFlow<Boolean> = _closed.asStateFlow()
+
+    /** Queues [json] for sending. `false` when the channel is closed. */
+    public fun send(json: String): Boolean = !_closed.value && socket?.send(json) == true
+
+    public fun close() {
+        socket?.close(NORMAL_CLOSURE, null)
+        _closed.value = true
+    }
+
+    internal fun deliver(event: SamsungEvent) {
+        _events.tryEmit(event)
+    }
+
+    internal fun markClosed() {
+        _closed.value = true
+    }
+
+    private companion object {
+        const val EVENT_BUFFER = 64
+        const val NORMAL_CLOSURE = 1000
+    }
+}
+
+/**
+ * Opens the remote-control WebSocket of a Samsung TV. On the secure port the TV asks the user to Allow this client
+ * the first time and then hands out a token; sending that token later skips the question (if the TV is set to ask
+ * only the first time).
+ */
+public class SamsungConnector(
+    private val client: OkHttpClient,
+) {
+    public suspend fun connect(
+        host: String,
+        clientName: String,
+        token: String?,
+        port: Int = SECURE_PORT,
+        allowTimeoutMs: Long = ALLOW_TIMEOUT_MS,
+    ): SamsungConnectResult {
+        val channel = SamsungChannel()
+        val outcome = CompletableDeferred<SamsungConnectResult>()
+        val socket =
+            client.newWebSocket(
+                Request.Builder().url(channelUrl(host, port, clientName, token)).build(),
+                object : WebSocketListener() {
+                    override fun onMessage(webSocket: WebSocket, text: String) {
+                        val event = SamsungEvent.parse(text) ?: return
+                        if (outcome.isCompleted) {
+                            channel.deliver(event)
+                            return
+                        }
+                        when (event.event) {
+                            SamsungEvent.CONNECT -> outcome.complete(SamsungConnectResult.Connected(channel, event.token ?: token))
+                            SamsungEvent.UNAUTHORIZED -> outcome.complete(SamsungConnectResult.Denied)
+                            SamsungEvent.TIMEOUT -> outcome.complete(SamsungConnectResult.TimedOut)
+                            else -> Unit // other start-up events: keep waiting for the answer
+                        }
+                    }
+
+                    override fun onClosing(webSocket: WebSocket, code: Int, reason: String) {
+                        outcome.complete(SamsungConnectResult.Failed("closed by the TV ($code)"))
+                        channel.markClosed()
+                        webSocket.close(code, null)
+                    }
+
+                    override fun onClosed(webSocket: WebSocket, code: Int, reason: String) {
+                        channel.markClosed()
+                    }
+
+                    override fun onFailure(webSocket: WebSocket, t: Throwable, response: Response?) {
+                        outcome.complete(SamsungConnectResult.Failed(t::class.java.name))
+                        channel.markClosed()
+                    }
+                },
+            )
+        channel.socket = socket
+        val result = withTimeoutOrNull(allowTimeoutMs) { outcome.await() } ?: SamsungConnectResult.TimedOut
+        if (result !is SamsungConnectResult.Connected) socket.cancel()
+        return result
+    }
+
+    public companion object {
+        public const val PLAIN_PORT: Int = 8001
+        public const val SECURE_PORT: Int = 8002
+        public const val ALLOW_TIMEOUT_MS: Long = 35_000
+
+        /** `ws[s]://host:port/api/v2/channels/samsung.remote.control?name=<base64 name>[&token=…]` (token only on 8002). */
+        public fun channelUrl(host: String, port: Int, clientName: String, token: String?): HttpUrl =
+            HttpUrl
+                .Builder()
+                .scheme(if (port == SECURE_PORT) "https" else "http") // OkHttp maps these to wss / ws
+                .host(host)
+                .port(port)
+                .addPathSegments("api/v2/channels/samsung.remote.control")
+                .addQueryParameter("name", Base64.getEncoder().encodeToString(clientName.toByteArray(Charsets.UTF_8)))
+                .apply { if (port == SECURE_PORT && token != null) addQueryParameter("token", token) }
+                .build()
+    }
+}

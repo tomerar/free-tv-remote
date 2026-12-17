@@ -200,12 +200,14 @@ dependencies {
     testImplementation(libs.compose.ui.test.junit4)
     debugImplementation(libs.compose.ui.test.manifest)
     testImplementation(testFixtures(project(":protocol")))
+    // The Samsung probe exists only in debug builds (docs/specs/samsung, phase P-0).
+    debugImplementation(project(":protocol-samsung"))
 }
 
 detekt {
     buildUponDefaultConfig = true
     config.setFrom(rootProject.file("config/detekt/detekt.yml"))
-    source.setFrom("src/main/kotlin", "src/test/kotlin")
+    source.setFrom("src/main/kotlin", "src/debug/kotlin", "src/test/kotlin")
 }
 
 ktlint {

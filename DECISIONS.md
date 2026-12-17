@@ -189,6 +189,13 @@ connection (`TvState.isOnFresh`), once, never retried after the write. The open 
 otherwise a short extra one is opened. No dependency was added (no WorkManager). Not done: TV-side scheduling,
 companion app, lock mode (see KNOWN_LIMITATIONS).
 
+**D36. Samsung: OkHttp for the WebSocket, independent implementation.** `:protocol-samsung` uses OkHttp (Apache-2.0,
+pure JVM, F-Droid compatible) for WebSocket and HTTP instead of a hand-written RFC 6455 client: framing, ping and
+close handling are where reliability bugs hide. The Samsung client is written from public descriptions of the
+protocol; the LGPL-3.0 `samsungtvws` library and Home Assistant were read as documentation only, no code copied.
+The P-0 probe trusts any TV certificate and records its key; pinning comes in P-2 once the key is known to be stable.
+See docs/specs/samsung.
+
 ## Testing
 
 **D24. Three layers.** (1) Pure JVM unit tests for framing, protobuf bytes, secret, certificates and identity store.
