@@ -124,6 +124,12 @@ private fun LabScreen(lab: SamsungLab, onCopy: () -> Unit) {
             "0 Find TV  1 Device info  2 Connect (8002) and press Allow on the TV  3 try keys, text, apps  4 Copy report.",
             style = MaterialTheme.typography.bodyMedium,
         )
+        Button(onClick = lab::ssdp, modifier = Modifier.fillMaxWidth()) { Text("0 Find TV (search the network)") }
+        if (found.isNotEmpty()) {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                found.forEach { address -> OutlinedButton(onClick = { host = address }) { Text("Samsung at $address") } }
+            }
+        }
         OutlinedTextField(
             host,
             { host = it.trim() },
