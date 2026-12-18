@@ -12,4 +12,5 @@
 | Publishing a release (maintainers) | [RELEASING.md](RELEASING.md) |
 | What is not done or not verified | [KNOWN_LIMITATIONS.md](KNOWN_LIMITATIONS.md) |
 | Testing on a real TV | [TESTING.md](../TESTING.md), [hardware-results/](hardware-results) |
+| Research on more TV platforms (LG, Hisense, others) | [research/](research/README.md) |
 | Ideas and starter tasks | [ISSUES.md](ISSUES.md) |

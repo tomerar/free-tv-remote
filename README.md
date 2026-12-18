@@ -162,8 +162,9 @@ build it yourself: [docs/BUILDING.md](docs/BUILDING.md).
 3. A clear message when a key could not be sent while disconnected.
 
 **Exploring**
-- LG (webOS) support. A separate protocol and a lot of work, so this is research first; see
-  [docs/COMPATIBILITY.md](docs/COMPATIBILITY.md#lg).
+- LG (webOS) support. Research done ([docs/research/lg-webos.md](docs/research/lg-webos.md)); next is a probe on a
+  real LG TV. Hisense VIDAA was researched too and is blocked for now
+  ([docs/research/](docs/research/README.md)).
 - Samsung: switching the TV on (Wake-on-LAN), finding a TV again after its address changed, volume in the status card.
 - F-Droid listing, more translations, a touchpad mode.
 

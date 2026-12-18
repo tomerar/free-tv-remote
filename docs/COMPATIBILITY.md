@@ -66,6 +66,15 @@ LG TVs run **webOS**, with their own protocol. Supporting them would mean anothe
 and a real TV to test on. That is **not promised**: the Samsung work shows the way (research, a probe on real
 hardware, then the client), and it will be considered when someone with an LG TV can test.
 
+The research is done: [research/lg-webos.md](research/lg-webos.md) describes the protocol, what would work, the risks,
+and the probe to run on a real LG TV.
+
+## Hisense (VIDAA)
+
+Hisense Google TV models work through the Android TV support. Hisense VIDAA TVs (most Hisense TVs sold in Israel and
+Europe) are **not supported**: newer ones only accept a client certificate held by Hisense's own app, which this app
+cannot ship. See [research/hisense-vidaa.md](research/hisense-vidaa.md).
+
 ## Report your device
 
 Open a [compatibility report](../../../issues/new?template=device_compatibility.yml) and include:
