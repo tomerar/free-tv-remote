@@ -24,7 +24,7 @@ Sent on open:
 
 | Reply | Meaning | Mark |
 | --- | --- | --- |
-| `{"type":"response","id":"register_0","payload":{"pairingType":"PROMPT"}}` | The prompt is on the TV; keep waiting (up to 130 s when pairing, 10 s with a saved key) | S |
+| `{"type":"response","id":"register_0","payload":{"pairingType":"PROMPT"}}` | The prompt is on the TV; keep waiting (up to 130 s when pairing, 10 s with a saved key). **H:** on the maintainer's TV the question disappeared by itself after about 12 s and the TV broke the connection | S, H |
 | `{"type":"registered","id":"register_0","payload":{"client-key":"…"}}` | Accepted; save the key | S |
 | `{"type":"error",…,"error":"403 …"}` | Denied (by the user, or the key was revoked) | S (wording **?**) |
 | `{"type":"error",…,"error":"400 prevent registering…"}` | The TV is starting; retry | S |

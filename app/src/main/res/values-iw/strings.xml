@@ -263,7 +263,7 @@
     <string name="platform_lg">LG</string>
     <string name="lg_accept_button">Accept</string>
     <string name="lg_pair_waiting">הסתכלו על הטלוויזיה ובחרו Accept (אישור) בשלט של הטלוויזיה.</string>
-    <string name="lg_pair_waiting_hint">השאלה נשארת על המסך כשתי דקות. הטלפון והטלוויזיה צריכים להיות באותה רשת Wi-Fi. בטלוויזיות LG ישנות, הפעילו LG Connect Apps בהגדרות הרשת של הטלוויזיה.</string>
+    <string name="lg_pair_waiting_hint">הכינו את השלט של הטלוויזיה: השאלה יכולה להיעלם מהמסך אחרי כ-10 שניות. אם היא נעלמה, הקישו \"נסו שוב\". הטלפון והטלוויזיה צריכים להיות באותה רשת Wi-Fi. בטלוויזיות LG ישנות, הפעילו LG Connect Apps בהגדרות הרשת של הטלוויזיה.</string>
     <string name="lg_pair_denied">הטלוויזיה סירבה לטלפון. נסו שוב ובחרו Accept בטלוויזיה.</string>
     <string name="lg_pair_no_answer">אף אחד לא ענה בטלוויזיה בזמן. נסו שוב ובחרו Accept בטלוויזיה.</string>
     <string name="lg_pair_unreachable">לא ניתן להגיע לטלוויזיה. ודאו שהיא דולקת ושהטלפון והטלוויזיה באותה רשת Wi-Fi (לא רשת אורחים). בטלוויזיות LG ישנות, הפעילו LG Connect Apps בהגדרות הרשת של הטלוויזיה.</string>

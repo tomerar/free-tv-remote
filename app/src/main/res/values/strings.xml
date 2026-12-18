@@ -262,7 +262,7 @@
     <string name="platform_lg">LG</string>
     <string name="lg_accept_button">Accept</string>
     <string name="lg_pair_waiting">Look at your TV and choose Accept with the TV\'s own remote.</string>
-    <string name="lg_pair_waiting_hint">The question stays on the TV for about 2 minutes. The phone and the TV must be on the same Wi-Fi network. On older LG TVs, turn on LG Connect Apps in the TV\'s network settings.</string>
+    <string name="lg_pair_waiting_hint">Have the TV\'s own remote ready: the question can disappear from the TV after about 10 seconds. If it does, tap Try again. The phone and the TV must be on the same Wi-Fi network. On older LG TVs, turn on LG Connect Apps in the TV\'s network settings.</string>
     <string name="lg_pair_denied">The TV declined this phone. Try again and choose Accept on the TV.</string>
     <string name="lg_pair_no_answer">Nobody answered on the TV in time. Try again and choose Accept on the TV.</string>
     <string name="lg_pair_unreachable">Could not reach the TV. Make sure it is on and that the phone and the TV are on the same Wi-Fi network (not a guest network). On older LG TVs, turn on LG Connect Apps in the TV\'s network settings.</string>

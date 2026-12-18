@@ -33,7 +33,9 @@ Install, then *Settings > Diagnostics* has a log of every step. Record the TV mo
 - Search found the TV; pairing showed the question within about a second; after *Accept* the key was saved, the
   model and two network addresses were reported, and the remote connected on port 3001 (**wss**).
 - The first attempt failed about 12 s after the question appeared: the TV broke the connection (SocketException)
-  while its question was still up, and the app said *unreachable*. Fixed after v0.6.0: a connection that ends after
+  while its question was still up, and the app said *unreachable*. Cause: nobody pressed *Accept* in time; the TV
+  removes its question by itself after about 12 s (not 2 minutes, as the hint said; the hint now says to have the
+  TV's remote ready). Fixed after v0.6.0: a connection that ends after
   the TV has asked is now reported as *no answer, try again* (test: `LgPairingTest`, `Prompt.DROP` in `FakeLgTv`).
 - Steps 3 to 10 of the checklist are still to be recorded.
 
