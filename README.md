@@ -34,7 +34,8 @@ Free. Open source. No ads, no account, no cloud, no tracking.
 > [TESTING.md](TESTING.md)). Bugs found on other models can be fixed: please report them.
 >
 > **🧪 New in v0.6.0, beta: LG (webOS) TVs.** Built to the published protocol and tested end-to-end against a
-> simulated LG TV, but **not yet checked on a real LG TV**. Please try it and
+> simulated LG TV; a first run on the maintainer's LG TV paired, connected and worked, but the full checklist has
+> not been run on LG yet. Please try it and
 > [report what happens](../../issues/new?template=device_compatibility.yml).
 >
 > **Not supported:** Samsung TVs from before 2016, LG NetCast TVs (before 2014), Hisense VIDAA and other platforms.
@@ -98,7 +99,7 @@ without it.
 | :--- | :--- |
 | **TCL Google TV** + Android phone | ✅ Works (maintainer-tested: pairing, navigation, volume, status) |
 | Other Android TV / Google TV (Sony, Philips, Xiaomi, NVIDIA Shield, Chromecast with Google TV…) | ⏳ Expected to work (same protocol), **not yet tested** |
-| **LG** webOS TV, 2014 and newer | 🧪 Beta in v0.6.0: built and tested against a simulated TV, **not yet tested on a real LG TV** |
+| **LG** webOS TV, 2014 and newer | 🧪 Beta in v0.6.0: tested against a simulated TV; first real-TV run (maintainer): search, pairing and the remote work |
 | Hisense VIDAA, LG NetCast | ❌ Not supported ([research](docs/research/README.md)) |
 | **Samsung** smart TV, 2016 and newer (Tizen) | ✅ Works (maintainer-tested on a UE65RU7100 and a second Samsung: search, Allow pairing, remote, sleep timer) |
 | Samsung TV from before 2016 | ❌ Not supported (older, different protocols) |

@@ -46,6 +46,15 @@ class LgPairingTest {
         }
 
     @Test
+    fun `the TV breaks the connection while asking is a missed answer, not unreachable`() =
+        runBlocking<Unit> {
+            tv.prompt = FakeLgTv.Prompt.DROP
+            var asked = false
+            assertEquals(LgPairResult.TimedOut, pairing().pair(tv.host, promptTimeoutMs = 2_000) { asked = true })
+            assertTrue(asked)
+        }
+
+    @Test
     fun `nothing listening`() =
         runBlocking<Unit> {
             val closed = ServerSocket(0).use { it.localPort }

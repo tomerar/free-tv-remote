@@ -8,7 +8,7 @@
 | L-3 `:protocol-lg` | Messages, manifest, TLS, channel, connector, keys, remote, pairing, `FakeLgTv`, unit tests (AC-LG-1..6) | Module tests green | Done |
 | L-4 App | Session factory, discovery, pairing screen, type card (Beta), shortcuts, strings EN/HE, integration and screenshot tests | `./gradlew check` green | Done |
 | L-5 Release | Docs, v0.6.0 (beta), APK | Release workflow green | Done |
-| L-6 Hardware | The owner's LG: the checklist below; facts marked **H** in 04; fixes | AC-LG-8 | **Waiting** |
+| L-6 Hardware | The owner's LG: the checklist below; facts marked **H** in 04; fixes | AC-LG-8 | **In progress**: first run paired and connected (see below) |
 | L-7 Out of beta | After it works on the owner's TV (and ideally an older one) | — | Later |
 
 ## Hardware checklist (the first evening)
@@ -27,6 +27,15 @@ Install, then *Settings > Diagnostics* has a log of every step. Record the TV mo
 8. Power: off from the app. Then on from the app (needs *Turn on via Wi‑Fi*); how long does it take?
 9. Sleep timer: 1 minute; does the TV go off? With the TV already off, set it again: it must not turn on.
 10. Send the log from Diagnostics.
+
+## First run (2026-12-18, v0.6.0)
+
+- Search found the TV; pairing showed the question within about a second; after *Accept* the key was saved, the
+  model and two network addresses were reported, and the remote connected on port 3001 (**wss**).
+- The first attempt failed about 12 s after the question appeared: the TV broke the connection (SocketException)
+  while its question was still up, and the app said *unreachable*. Fixed after v0.6.0: a connection that ends after
+  the TV has asked is now reported as *no answer, try again* (test: `LgPairingTest`, `Prompt.DROP` in `FakeLgTv`).
+- Steps 3 to 10 of the checklist are still to be recorded.
 
 ## Risks
 

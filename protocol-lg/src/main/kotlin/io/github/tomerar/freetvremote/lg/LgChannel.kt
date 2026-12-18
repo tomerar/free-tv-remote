@@ -219,6 +219,11 @@ public class LgConnector(
                 else -> LgConnectResult.TimedOut
             }
         if (result !is LgConnectResult.Connected) socket.cancel()
+        // The TV was reachable and asked the user; a connection broken after that means its question went away.
+        if (result is LgConnectResult.Failed && prompted.isCompleted) {
+            log("lg: the connection ended while the TV was asking (${result.reason})")
+            return LgConnectResult.TimedOut
+        }
         return result
     }
 

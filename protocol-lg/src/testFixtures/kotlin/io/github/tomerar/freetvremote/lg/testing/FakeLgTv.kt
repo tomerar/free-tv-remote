@@ -30,7 +30,8 @@ import java.util.concurrent.atomic.AtomicInteger
 public class FakeLgTv(
     public val secure: Boolean = true,
 ) : AutoCloseable {
-    public enum class Prompt { ACCEPT, DENY, IGNORE }
+    /** DROP: the question is shown, then the TV breaks the connection (seen on a real TV). */
+    public enum class Prompt { ACCEPT, DENY, IGNORE, DROP }
 
     private val certificate = HeldCertificate.Builder().commonName("LGE TV SSG").build()
     private val server = MockWebServer()
@@ -159,6 +160,7 @@ public class FakeLgTv(
             Prompt.ACCEPT -> accept(socket, id)
             Prompt.DENY -> error(socket, id, "403 User denied access")
             Prompt.IGNORE -> Unit
+            Prompt.DROP -> socket.cancel()
         }
     }
 
