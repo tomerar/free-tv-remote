@@ -84,7 +84,13 @@ fun DiscoverScreen(
     val state by vm.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val defaultName =
-        stringResource(if (platform == TvPlatform.SAMSUNG) R.string.platform_samsung else R.string.discover_device_default_name)
+        stringResource(
+            when (platform) {
+                TvPlatform.SAMSUNG -> R.string.platform_samsung
+                TvPlatform.LG_WEBOS -> R.string.platform_lg
+                else -> R.string.discover_device_default_name
+            },
+        )
     var granted by remember { mutableStateOf(LocalNetworkPermission.isGranted(context)) }
     var askedOnce by remember { mutableStateOf(false) }
     val launcher =

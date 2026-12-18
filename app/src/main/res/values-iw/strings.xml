@@ -241,14 +241,14 @@
     <string name="timer_unit_minutes">דקות</string>
     <string name="timer_alarm_note">בזמן שהטיימר רץ, אנדרואיד מציג אייקון של שעון מעורר.</string>
 
-    <!-- TV types (Samsung support) -->
+    <!-- TV types (Samsung and LG support) -->
     <string name="type_title">איזו טלוויזיה יש לכם?</string>
     <string name="type_intro">בחרו את סוג הטלוויזיה. אפשר להוסיף בהמשך עוד טלוויזיות מכל סוג.</string>
     <string name="type_android">Android TV / Google TV</string>
     <string name="type_android_desc">‎TCL, Sony, Philips, Xiaomi, Hisense, Haier, NVIDIA Shield, Chromecast with Google TV…‎</string>
     <string name="type_samsung">סמסונג</string>
     <string name="type_samsung_desc">טלוויזיות חכמות מ-2016 ואילך</string>
-    <string name="type_unsure">לא בטוחים? חיפוש בשני הסוגים</string>
+    <string name="type_unsure">לא בטוחים? חיפוש בכל הסוגים</string>
     <string name="platform_android">Android TV</string>
     <string name="platform_samsung">סמסונג</string>
     <string name="samsung_allow_button">אפשר</string>
@@ -257,4 +257,14 @@
     <string name="samsung_pair_denied">הטלוויזיה לא אישרה את הטלפון. נסו שוב ובחרו \"אפשר\" בטלוויזיה. אם היא כבר לא שואלת, הסירו את הטלפון מרשימת ניהול חיבור ההתקנים בטלוויזיה.</string>
     <string name="samsung_pair_no_answer">אף אחד לא ענה בטלוויזיה בזמן. נסו שוב ובחרו \"אפשר\" בטלוויזיה.</string>
     <string name="samsung_pair_unreachable">לא ניתן להגיע לטלוויזיה. ודאו שהיא דולקת ושהטלפון והטלוויזיה באותה רשת Wi-Fi (לא רשת אורחים).</string>
+    <string name="type_lg">LG (webOS)</string>
+    <string name="type_lg_desc">טלוויזיות חכמות של LG, מ-2014 ואילך</string>
+    <string name="type_beta">בטא</string>
+    <string name="platform_lg">LG</string>
+    <string name="lg_accept_button">Accept</string>
+    <string name="lg_pair_waiting">הסתכלו על הטלוויזיה ובחרו Accept (אישור) בשלט של הטלוויזיה.</string>
+    <string name="lg_pair_waiting_hint">השאלה נשארת על המסך כשתי דקות. הטלפון והטלוויזיה צריכים להיות באותה רשת Wi-Fi. בטלוויזיות LG ישנות, הפעילו LG Connect Apps בהגדרות הרשת של הטלוויזיה.</string>
+    <string name="lg_pair_denied">הטלוויזיה סירבה לטלפון. נסו שוב ובחרו Accept בטלוויזיה.</string>
+    <string name="lg_pair_no_answer">אף אחד לא ענה בטלוויזיה בזמן. נסו שוב ובחרו Accept בטלוויזיה.</string>
+    <string name="lg_pair_unreachable">לא ניתן להגיע לטלוויזיה. ודאו שהיא דולקת ושהטלפון והטלוויזיה באותה רשת Wi-Fi (לא רשת אורחים). בטלוויזיות LG ישנות, הפעילו LG Connect Apps בהגדרות הרשת של הטלוויזיה.</string>
 </resources>

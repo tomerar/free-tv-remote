@@ -27,17 +27,20 @@ import androidx.compose.ui.unit.dp
 import androidx.test.core.app.ApplicationProvider
 import io.github.tomerar.freetvremote.AppContainer
 import io.github.tomerar.freetvremote.core.ConnectionState
+import io.github.tomerar.freetvremote.core.TvPlatform.LG_WEBOS
+import io.github.tomerar.freetvremote.core.TvPlatform.SAMSUNG
 import io.github.tomerar.freetvremote.core.TvState
 import io.github.tomerar.freetvremote.data.AppShortcut
 import io.github.tomerar.freetvremote.data.SavedTv
 import io.github.tomerar.freetvremote.data.ThemeMode
+import io.github.tomerar.freetvremote.remote.ConfirmPairingFailure
+import io.github.tomerar.freetvremote.remote.ConfirmPairingState
 import io.github.tomerar.freetvremote.remote.KeyGestures
 import io.github.tomerar.freetvremote.remote.KeySender
-import io.github.tomerar.freetvremote.remote.SamsungPairingFailure
-import io.github.tomerar.freetvremote.remote.SamsungPairingState
 import io.github.tomerar.freetvremote.timer.SleepOutcome
 import io.github.tomerar.freetvremote.timer.SleepTimer
 import io.github.tomerar.freetvremote.timer.SleepTimerResult
+import io.github.tomerar.freetvremote.ui.screens.ConfirmPairContent
 import io.github.tomerar.freetvremote.ui.screens.DiagnosticsScreen
 import io.github.tomerar.freetvremote.ui.screens.DiscoverScreen
 import io.github.tomerar.freetvremote.ui.screens.PairScreen
@@ -46,7 +49,6 @@ import io.github.tomerar.freetvremote.ui.screens.RemoteContent
 import io.github.tomerar.freetvremote.ui.screens.RemoteControlsPanel
 import io.github.tomerar.freetvremote.ui.screens.RemoteNavigation
 import io.github.tomerar.freetvremote.ui.screens.RemoteScreen
-import io.github.tomerar.freetvremote.ui.screens.SamsungPairContent
 import io.github.tomerar.freetvremote.ui.screens.SettingsScreen
 import io.github.tomerar.freetvremote.ui.screens.ShortcutsScreen
 import io.github.tomerar.freetvremote.ui.screens.SleepTimerActions
@@ -281,15 +283,37 @@ class ScreensScreenshotTest {
     fun tvTypeScreenHebrew() = shoot("v5_tv_type_he") { TvTypeContent {} }
 
     @Test
-    fun samsungPairWaiting() = shoot("v5_samsung_pair_waiting") { SamsungPairContent(SamsungPairingState.WaitingForAllow, {}, {}) }
+    fun samsungPairWaiting() =
+        shoot(
+            "v5_samsung_pair_waiting",
+        ) { ConfirmPairContent(SAMSUNG, ConfirmPairingState.WaitingForConfirm, {}, {}) }
 
     @Test
     @Config(qualifiers = "he-w411dp-h891dp-xxhdpi")
-    fun samsungPairWaitingHebrew() = shoot("v5_samsung_pair_waiting_he") { SamsungPairContent(SamsungPairingState.WaitingForAllow, {}, {}) }
+    fun samsungPairWaitingHebrew() =
+        shoot("v5_samsung_pair_waiting_he") {
+            ConfirmPairContent(SAMSUNG, ConfirmPairingState.WaitingForConfirm, {}, {})
+        }
 
     @Test
     fun samsungPairDenied() =
-        shoot("v5_samsung_pair_denied") { SamsungPairContent(SamsungPairingState.Failed(SamsungPairingFailure.DENIED), {}, {}) }
+        shoot("v5_samsung_pair_denied") { ConfirmPairContent(SAMSUNG, ConfirmPairingState.Failed(ConfirmPairingFailure.DENIED), {}, {}) }
+
+    @Test
+    fun lgPairWaiting() = shoot("v6_lg_pair_waiting") { ConfirmPairContent(LG_WEBOS, ConfirmPairingState.WaitingForConfirm, {}, {}) }
+
+    @Test
+    @Config(qualifiers = "he-w411dp-h891dp-xxhdpi")
+    fun lgPairWaitingHebrew() =
+        shoot(
+            "v6_lg_pair_waiting_he",
+        ) { ConfirmPairContent(LG_WEBOS, ConfirmPairingState.WaitingForConfirm, {}, {}) }
+
+    @Test
+    fun lgPairUnreachable() =
+        shoot(
+            "v6_lg_pair_unreachable",
+        ) { ConfirmPairContent(LG_WEBOS, ConfirmPairingState.Failed(ConfirmPairingFailure.UNREACHABLE), {}, {}) }
 
     private val playing = sampleState.tvState.copy(textFieldActive = false)
 

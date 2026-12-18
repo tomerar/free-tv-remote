@@ -240,14 +240,14 @@
     <string name="timer_unit_minutes">minutes</string>
     <string name="timer_alarm_note">Android shows an alarm icon while the timer runs.</string>
 
-    <!-- TV types (Samsung support) -->
+    <!-- TV types (Samsung and LG support) -->
     <string name="type_title">What kind of TV is it?</string>
     <string name="type_intro">Pick the kind of TV. You can add more TVs of any kind later.</string>
     <string name="type_android">Android TV / Google TV</string>
     <string name="type_android_desc">TCL, Sony, Philips, Xiaomi, Hisense, Haier, NVIDIA Shield, Chromecast with Google TV…</string>
     <string name="type_samsung">Samsung</string>
     <string name="type_samsung_desc">Smart TVs from 2016 and newer</string>
-    <string name="type_unsure">I\'m not sure – search for both</string>
+    <string name="type_unsure">I\'m not sure – search for all kinds</string>
     <string name="platform_android">Android TV</string>
     <string name="platform_samsung">Samsung</string>
     <string name="samsung_allow_button">Allow</string>
@@ -256,4 +256,14 @@
     <string name="samsung_pair_denied">The TV did not allow this phone. Try again and choose Allow on the TV. If it does not ask any more, remove this phone from the TV\'s Device Connection Manager list.</string>
     <string name="samsung_pair_no_answer">Nobody answered on the TV in time. Try again and choose Allow on the TV.</string>
     <string name="samsung_pair_unreachable">Could not reach the TV. Make sure it is on and that the phone and the TV are on the same Wi-Fi network (not a guest network).</string>
+    <string name="type_lg">LG (webOS)</string>
+    <string name="type_lg_desc">LG smart TVs, 2014 and newer</string>
+    <string name="type_beta">Beta</string>
+    <string name="platform_lg">LG</string>
+    <string name="lg_accept_button">Accept</string>
+    <string name="lg_pair_waiting">Look at your TV and choose Accept with the TV\'s own remote.</string>
+    <string name="lg_pair_waiting_hint">The question stays on the TV for about 2 minutes. The phone and the TV must be on the same Wi-Fi network. On older LG TVs, turn on LG Connect Apps in the TV\'s network settings.</string>
+    <string name="lg_pair_denied">The TV declined this phone. Try again and choose Accept on the TV.</string>
+    <string name="lg_pair_no_answer">Nobody answered on the TV in time. Try again and choose Accept on the TV.</string>
+    <string name="lg_pair_unreachable">Could not reach the TV. Make sure it is on and that the phone and the TV are on the same Wi-Fi network (not a guest network). On older LG TVs, turn on LG Connect Apps in the TV\'s network settings.</string>
 </resources>

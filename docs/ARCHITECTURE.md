@@ -14,23 +14,26 @@ flowchart LR
     D[Discovery<br/>mDNS] --> VM
 ```
 
-Four modules:
+Five modules:
 
 - **`remote-core`**: pure Kotlin/JVM, tiny. What the app needs from any TV: `TvRemote` (connect, keys, text, app
   launch, state), `TvPlatform`, `ConnectionState`, `TvState`, `Capabilities`, and `KeyCodes` (Android key codes,
-  the app's key vocabulary).
+  the app's key vocabulary), plus the shared SSDP probe and Wake-on-LAN.
 - **`protocol`**: pure Kotlin/JVM, the **Android TV** client. Protobuf schema (Wire), message framing, the pairing
   secret, TLS identity and pinning, `PairingClient`, `RemoteSession` (implements `TvRemote`), and `FakeTv`.
 - **`protocol-samsung`**: pure Kotlin/JVM, the **Samsung** client. OkHttp WebSocket on port 8002 with a
   pinned certificate, `SamsungRemote` (implements `TvRemote`), `SamsungPairing` (the Allow flow), the key map, the
-  device-info call, an SSDP probe, and `FakeSamsungTv` for tests.
+  device-info call, and `FakeSamsungTv` for tests.
+- **`protocol-lg`**: pure Kotlin/JVM, the **LG webOS** client (beta). SSAP over an OkHttp WebSocket on port 3001
+  (TLS) or 3000, `LgRemote` (implements `TvRemote`; subscriptions for power, volume, app and keyboard), `LgPairing`
+  (the Accept flow with our own unsigned manifest), the key map, the pointer socket for buttons, and `FakeLgTv`.
 - **`app`**: the Android app. Storage (DataStore, encrypted token store), discovery (mDNS for Android TV, SSDP for
-  Samsung), `RemoteController`, view models, Jetpack Compose UI, sleep timer, tile, widget and diagnostics.
+  Samsung and LG), `RemoteController`, view models, Jetpack Compose UI, sleep timer, tile, widget and diagnostics.
 
 The app's shell (remote screen, status card, sleep timer, tile, widget) talks only to `TvRemote`.
 `PlatformSessionFactory` is the one place that picks the client from the saved TV's platform. Each platform has
 its own search and pairing screens, reached from the "What kind of TV is it?" screen. The design and its
-alternatives are in [specs/samsung](specs/samsung/README.md).
+alternatives are in [specs/samsung](specs/samsung/README.md); LG follows it in [specs/lg](specs/lg/README.md).
 
 ## The protocol (Android TV Remote v2)
 

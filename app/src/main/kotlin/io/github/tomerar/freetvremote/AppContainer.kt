@@ -12,18 +12,24 @@ import io.github.tomerar.freetvremote.data.ShortcutsRepository
 import io.github.tomerar.freetvremote.data.TvRepository
 import io.github.tomerar.freetvremote.diagnostics.EventLog
 import io.github.tomerar.freetvremote.discovery.CombinedTvDiscovery
+import io.github.tomerar.freetvremote.discovery.LgTvDiscovery
 import io.github.tomerar.freetvremote.discovery.NsdTvDiscovery
 import io.github.tomerar.freetvremote.discovery.SamsungTvDiscovery
 import io.github.tomerar.freetvremote.discovery.TvDiscovery
+import io.github.tomerar.freetvremote.discovery.UpnpDescription
+import io.github.tomerar.freetvremote.lg.LgPairing
 import io.github.tomerar.freetvremote.protocol.tls.IdentityStore
+import io.github.tomerar.freetvremote.remote.ConfirmPairOutcome
 import io.github.tomerar.freetvremote.remote.DefaultSessionFactory
 import io.github.tomerar.freetvremote.remote.IdentityProvider
+import io.github.tomerar.freetvremote.remote.LgSessionFactory
 import io.github.tomerar.freetvremote.remote.PlatformSessionFactory
 import io.github.tomerar.freetvremote.remote.RemoteController
 import io.github.tomerar.freetvremote.remote.SamsungSessionFactory
 import io.github.tomerar.freetvremote.remote.SessionFactory
 import io.github.tomerar.freetvremote.remote.StoredIdentityProvider
 import io.github.tomerar.freetvremote.remote.TvShutdownUseCase
+import io.github.tomerar.freetvremote.remote.toOutcome
 import io.github.tomerar.freetvremote.samsung.SamsungPairing
 import io.github.tomerar.freetvremote.samsung.SamsungRest
 import io.github.tomerar.freetvremote.security.FileTokenStore
@@ -81,16 +87,45 @@ class AppContainer(
     /** Samsung search (SSDP, then the device-info page for name and model). */
     val samsungDiscovery: TvDiscovery = SamsungTvDiscovery(deviceInfo = { samsungRest.deviceInfo(SamsungRest.infoUrl(it)) })
 
+    private val localHttp = OkHttpClient()
+
+    /** LG search (SSDP for webOS TVs, then their UPnP description for name and model). */
+    val lgDiscovery: TvDiscovery = LgTvDiscovery(describe = { UpnpDescription.fetch(localHttp, it) })
+
     /** The search for the type of TV the user picked; `null` ("I'm not sure") searches for every type at once. */
     fun discoveryFor(platform: TvPlatform?): TvDiscovery =
         when (platform) {
             TvPlatform.ANDROID_TV -> discovery
             TvPlatform.SAMSUNG -> samsungDiscovery
-            null -> CombinedTvDiscovery(listOf(discovery, samsungDiscovery)) { eventLog.log("Discovery", it) }
+            TvPlatform.LG_WEBOS -> lgDiscovery
+            null -> CombinedTvDiscovery(listOf(discovery, samsungDiscovery, lgDiscovery)) { eventLog.log("Discovery", it) }
         }
 
     /** Pairs with a Samsung TV (the Allow question on the TV). */
     val samsungPairing = SamsungPairing()
+
+    /** Pairs with an LG TV (the Accept question on the TV). */
+    val lgPairing = LgPairing(log = { eventLog.log("Pairing", it) })
+
+    /** Pairing for the TV types where the user confirms on the TV. */
+    suspend fun confirmPair(platform: TvPlatform, host: String): ConfirmPairOutcome =
+        when (platform) {
+            TvPlatform.SAMSUNG -> {
+                samsungPairing.pair(host).toOutcome()
+            }
+
+            TvPlatform.LG_WEBOS -> {
+                lgPairing
+                    .pair(
+                        host,
+                        onPrompt = { eventLog.log("Pairing", "the TV is showing its question") },
+                    ).toOutcome()
+            }
+
+            TvPlatform.ANDROID_TV -> {
+                error("Android TV pairs with a code")
+            }
+        }
 
     val volumeKeys = VolumeKeyRouter()
 
@@ -101,6 +136,7 @@ class AppContainer(
         PlatformSessionFactory(
             androidTv = DefaultSessionFactory(identityProvider, log = { eventLog.log("Connection", it) }),
             samsung = SamsungSessionFactory(tokenStore, log = { eventLog.log("Connection", it) }),
+            lg = LgSessionFactory(tokenStore, log = { eventLog.log("Connection", it) }),
         )
 
     val remoteController =

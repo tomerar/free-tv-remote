@@ -26,9 +26,21 @@ and shortcuts and text now report when they were not sent, but the D-pad and oth
 feedback, and the haptic tick confirms the touch, not delivery. A follow-up could dim the controls while
 disconnected.
 
-## LG (webOS) TVs and Samsung TVs before 2016 are not supported
+## LG (webOS) support is a beta, not checked on a real TV
 
-See [COMPATIBILITY.md](COMPATIBILITY.md#lg).
+LG support (v0.6.0) is built from the published protocol and tested only against a simulated LG TV. Known risks:
+
+- **Pairing on recent firmware.** LG started refusing unsigned apps on some 2026 firmware. The app sends only its
+  own, unsigned permission list; it never ships LG's signature. If the TV refuses, the app shows *Could not pair*.
+- **The LG certificate is not pinned.** Every LG TV presents the same built-in certificate, so pinning it would not
+  identify your TV; the pairing key is what the TV checks. See [PRIVACY_AND_SECURITY.md](PRIVACY_AND_SECURITY.md).
+- **Some key names are guesses** (Menu, Settings, Input) and Search, Next and Previous have no LG equivalent, so
+  they do nothing on LG.
+- **Switching on** needs *Turn on via Wi-Fi* enabled on the TV and the TV's address learned on an earlier connection.
+
+## Samsung TVs before 2016, LG NetCast and Hisense VIDAA are not supported
+
+See [COMPATIBILITY.md](COMPATIBILITY.md#samsung).
 
 ## What Samsung TVs do not offer (yet)
 

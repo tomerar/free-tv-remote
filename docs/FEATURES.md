@@ -3,12 +3,17 @@
 ## TV types
 
 Adding a TV starts with **What kind of TV is it?**: *Android TV / Google TV*, *Samsung* (smart TVs from 2016),
-or *I'm not sure*, which searches for both. The type is stored with each TV, so a home with both kinds uses one app:
+*LG (webOS)* (beta, from 2014), or *I'm not sure*, which searches for all of them. The type is stored with each TV, so a home with both kinds uses one app:
 the title menu and My TVs show each TV's type, and switching TVs switches the connection.
 
 **Samsung:** the search finds the TV by itself (SSDP); pairing is one tap on **Allow** on the TV (no code). The remote
 is the same; app keys open Samsung apps; the status card shows the model and on/off; the sleep timer works on a TV
 that reports its power state. What Samsung does not offer is listed in [KNOWN_LIMITATIONS.md](KNOWN_LIMITATIONS.md).
+
+**LG (beta):** the search finds the TV by itself (SSDP); pairing is one tap on **Accept** on the TV. The status card
+shows on/off, volume, the current app and the model; app keys open LG apps; typing goes into the TV's text field; the
+power key switches the TV off, and on again with Wake-on-LAN when the TV allows it. Not yet checked on a real LG TV:
+see [COMPATIBILITY.md](COMPATIBILITY.md#lg).
 
 ## Finding and pairing a TV
 

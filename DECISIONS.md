@@ -203,6 +203,15 @@ the refactor free of UI changes. Android TV was moved behind the interface first
 existing test passing, before any Samsung code joined. Samsung tokens go to an encrypted, not backed up file; the
 TV's plain-HTTP device-info page is allowed by the network security config (local only, no internet traffic).
 
+**D38. LG: an independent client with our own unsigned manifest, shipped as a beta before hardware.** `:protocol-lg`
+speaks SSAP over OkHttp, written from public descriptions (aiowebostv, lgtv2, bscpylgtv and others, read as
+documentation only). Other LG clients send a manifest signed by LG; copying that signature would ship LG's material
+as ours, so the app sends only its own permission list and accepts the risk that recent firmware refuses it. The LG
+certificate is the same on every TV, so it is not pinned (pinning would add no identity); the client key and the TV's
+MAC addresses (for Wake-on-LAN) live only in the encrypted token store and never in logs. The "confirm on the TV"
+pairing screen and coordinator were generalised from Samsung so both use one path. The beta was released before a
+real LG TV was available, with that stated everywhere it is described. See docs/specs/lg.
+
 ## Testing
 
 **D24. Three layers.** (1) Pure JVM unit tests for framing, protobuf bytes, secret, certificates and identity store.

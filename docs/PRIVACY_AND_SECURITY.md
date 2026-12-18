@@ -45,6 +45,20 @@
   only offered by the TV over HTTP on port 8001. It contains the TV's name, model and state, nothing of yours. The
   app's network security config allows clear text for this reason; the app has no internet traffic at all.
 
+
+### LG TVs (beta)
+
+- **Pairing:** the app opens the TV's remote channel (TLS on port 3001, or plain WebSocket on port 3000 on older TVs)
+  and sends its own permission list; the TV asks the user to **Accept** and hands out a client key. The app never
+  ships or sends LG's signature or any key taken from LG's apps.
+- **The certificate is not pinned.** Every LG TV presents the same built-in certificate, so its key says nothing about
+  which TV answered; the client key is what the TV checks. Someone able to answer on your TV's address on your own
+  Wi-Fi could see the client key and the keys you press. This is a known, accepted limit of LG's protocol (decision D38).
+- **The client key and the TV's MAC addresses** (learned from the TV, used only for Wake-on-LAN) are stored encrypted
+  like the Samsung token, excluded from backups, deleted when the TV is removed, and never logged.
+- **Search** uses SSDP, then the TV's own UPnP description page (local HTTP) for its name and model.
+- **Wake-on-LAN** sends a broadcast "magic packet" on your local network, only when you press power while the TV is off.
+
 ## Limits you should know
 
 - Anyone on your Wi-Fi who can reach the TV can try to pair, but the TV shows a code that must be typed on the

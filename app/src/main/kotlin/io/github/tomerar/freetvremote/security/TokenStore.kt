@@ -67,3 +67,22 @@ class FileTokenStore(
         }
     }
 }
+
+/** The TV's network addresses for Wake-on-LAN (LG), kept as privately as its key. */
+fun TokenStore.wakeAddresses(tvId: String): List<String> =
+    get(wakeKey(tvId))
+        ?.split(',')
+        ?.filter { it.isNotBlank() }
+        .orEmpty()
+
+fun TokenStore.putWakeAddresses(tvId: String, macs: List<String>) {
+    if (macs.isEmpty()) remove(wakeKey(tvId)) else put(wakeKey(tvId), macs.joinToString(","))
+}
+
+/** Everything kept for a TV: its key and its addresses. */
+fun TokenStore.removeTv(tvId: String) {
+    remove(tvId)
+    remove(wakeKey(tvId))
+}
+
+private fun wakeKey(tvId: String) = "$tvId.wake"

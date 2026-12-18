@@ -64,10 +64,17 @@ class PairingNavigationTest {
         }
 
     @Test
-    fun `the type picker leads to a search for that type, and Samsung pairing has its own route`() {
+    fun `the type picker leads to a search for that type, and confirm-on-TV pairing has its own route`() {
         assertEquals("discover", Routes.discover(null))
         assertEquals("discover?platform=SAMSUNG", Routes.discover(io.github.tomerar.freetvremote.core.TvPlatform.SAMSUNG))
-        assertEquals("pair-samsung/192.168.68.53/Samsung%207%20Series", Routes.samsungPair("192.168.68.53", "Samsung 7 Series"))
+        assertEquals(
+            "pair-confirm/SAMSUNG/192.168.68.53/Samsung%207%20Series",
+            Routes.confirmPair(io.github.tomerar.freetvremote.core.TvPlatform.SAMSUNG, "192.168.68.53", "Samsung 7 Series"),
+        )
+        assertEquals(
+            "pair-confirm/LG_WEBOS/10.0.0.9/LG%20TV",
+            Routes.confirmPair(io.github.tomerar.freetvremote.core.TvPlatform.LG_WEBOS, "10.0.0.9", "LG TV"),
+        )
     }
 
     @Test

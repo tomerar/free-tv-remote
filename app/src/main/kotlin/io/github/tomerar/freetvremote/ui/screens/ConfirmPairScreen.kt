@@ -39,23 +39,64 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import io.github.tomerar.freetvremote.R
-import io.github.tomerar.freetvremote.remote.SamsungPairingFailure
-import io.github.tomerar.freetvremote.remote.SamsungPairingState
+import io.github.tomerar.freetvremote.core.TvPlatform
+import io.github.tomerar.freetvremote.remote.ConfirmPairingFailure
+import io.github.tomerar.freetvremote.remote.ConfirmPairingState
+import io.github.tomerar.freetvremote.ui.ConfirmPairViewModel
 import io.github.tomerar.freetvremote.ui.LocalAppContainer
-import io.github.tomerar.freetvremote.ui.SamsungPairViewModel
 import io.github.tomerar.freetvremote.ui.simpleFactory
 
-/** Pairing a Samsung TV: no code, the user chooses Allow on the TV. */
+/** The words of the confirm-on-the-TV pairing for one TV type. */
+private data class ConfirmPairCopy(
+    val button: Int,
+    val waiting: Int,
+    val hint: Int,
+    val denied: Int,
+    val noAnswer: Int,
+    val unreachable: Int,
+) {
+    companion object {
+        fun forPlatform(platform: TvPlatform): ConfirmPairCopy =
+            when (platform) {
+                TvPlatform.LG_WEBOS -> {
+                    ConfirmPairCopy(
+                        R.string.lg_accept_button,
+                        R.string.lg_pair_waiting,
+                        R.string.lg_pair_waiting_hint,
+                        R.string.lg_pair_denied,
+                        R.string.lg_pair_no_answer,
+                        R.string.lg_pair_unreachable,
+                    )
+                }
+
+                else -> {
+                    ConfirmPairCopy(
+                        R.string.samsung_allow_button,
+                        R.string.samsung_pair_waiting,
+                        R.string.samsung_pair_waiting_hint,
+                        R.string.samsung_pair_denied,
+                        R.string.samsung_pair_no_answer,
+                        R.string.samsung_pair_unreachable,
+                    )
+                }
+            }
+    }
+}
+
+/** Pairing a Samsung or LG TV: no code, the user confirms on the TV (Allow / Accept). */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun SamsungPairScreen(host: String, name: String, onBack: () -> Unit, onPaired: () -> Unit) {
+fun ConfirmPairScreen(platform: TvPlatform, host: String, name: String, onBack: () -> Unit, onPaired: () -> Unit) {
     val container = LocalAppContainer.current
-    val vm: SamsungPairViewModel =
-        viewModel(key = "samsung-pair-$host", factory = simpleFactory { SamsungPairViewModel(container, host, name) })
+    val vm: ConfirmPairViewModel =
+        viewModel(
+            key = "confirm-pair-${platform.name}-$host",
+            factory = simpleFactory { ConfirmPairViewModel(container, platform, host, name) },
+        )
     val state by vm.state.collectAsStateWithLifecycle()
 
     LaunchedEffect(state) {
-        if (state is SamsungPairingState.Success) onPaired()
+        if (state is ConfirmPairingState.Success) onPaired()
     }
 
     Scaffold(
@@ -78,23 +119,24 @@ fun SamsungPairScreen(host: String, name: String, onBack: () -> Unit, onPaired: 
                 .padding(24.dp),
             contentAlignment = Alignment.TopCenter,
         ) {
-            SamsungPairContent(state, onRetry = vm::retry, onBack = onBack)
+            ConfirmPairContent(platform, state, onRetry = vm::retry, onBack = onBack)
         }
     }
 }
 
 /** The screen's content without the view model, for screenshots and tests. */
 @Composable
-internal fun SamsungPairContent(state: SamsungPairingState, onRetry: () -> Unit, onBack: () -> Unit) {
+internal fun ConfirmPairContent(platform: TvPlatform, state: ConfirmPairingState, onRetry: () -> Unit, onBack: () -> Unit) {
+    val copy = ConfirmPairCopy.forPlatform(platform)
     when (state) {
-        SamsungPairingState.Idle, SamsungPairingState.WaitingForAllow -> WaitingForAllow()
-        is SamsungPairingState.Success -> Paired()
-        is SamsungPairingState.Failed -> Failed(state.reason, onRetry, onBack)
+        ConfirmPairingState.Idle, ConfirmPairingState.WaitingForConfirm -> WaitingForConfirm(copy)
+        is ConfirmPairingState.Success -> Paired()
+        is ConfirmPairingState.Failed -> Failed(copy, state.reason, onRetry, onBack)
     }
 }
 
 @Composable
-private fun WaitingForAllow() {
+private fun WaitingForConfirm(copy: ConfirmPairCopy) {
     Column(
         modifier = Modifier.fillMaxWidth(),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -110,7 +152,7 @@ private fun WaitingForAllow() {
                     modifier = Modifier.padding(top = 8.dp),
                 ) {
                     Text(
-                        stringResource(R.string.samsung_allow_button),
+                        stringResource(copy.button),
                         color = MaterialTheme.colorScheme.onPrimary,
                         style = MaterialTheme.typography.labelLarge,
                         modifier = Modifier.padding(horizontal = 20.dp, vertical = 6.dp),
@@ -119,14 +161,14 @@ private fun WaitingForAllow() {
             }
         }
         Text(
-            stringResource(R.string.samsung_pair_waiting),
+            stringResource(copy.waiting),
             style = MaterialTheme.typography.titleMedium,
             textAlign = TextAlign.Center,
             modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
         )
         CircularProgressIndicator()
         Text(
-            stringResource(R.string.samsung_pair_waiting_hint),
+            stringResource(copy.hint),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,
@@ -143,13 +185,13 @@ private fun Paired() {
 }
 
 @Composable
-private fun Failed(reason: SamsungPairingFailure, onRetry: () -> Unit, onBack: () -> Unit) {
+private fun Failed(copy: ConfirmPairCopy, reason: ConfirmPairingFailure, onRetry: () -> Unit, onBack: () -> Unit) {
     val message =
         when (reason) {
-            SamsungPairingFailure.DENIED -> R.string.samsung_pair_denied
-            SamsungPairingFailure.NO_ANSWER -> R.string.samsung_pair_no_answer
-            SamsungPairingFailure.UNREACHABLE -> R.string.samsung_pair_unreachable
-            SamsungPairingFailure.INTERNAL -> R.string.pair_failed_internal
+            ConfirmPairingFailure.DENIED -> copy.denied
+            ConfirmPairingFailure.NO_ANSWER -> copy.noAnswer
+            ConfirmPairingFailure.UNREACHABLE -> copy.unreachable
+            ConfirmPairingFailure.INTERNAL -> R.string.pair_failed_internal
         }
     Column(
         modifier = Modifier.fillMaxWidth(),

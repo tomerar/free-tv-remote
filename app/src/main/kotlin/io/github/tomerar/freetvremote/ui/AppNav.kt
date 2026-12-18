@@ -12,11 +12,11 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import io.github.tomerar.freetvremote.core.TvPlatform
+import io.github.tomerar.freetvremote.ui.screens.ConfirmPairScreen
 import io.github.tomerar.freetvremote.ui.screens.DiagnosticsScreen
 import io.github.tomerar.freetvremote.ui.screens.DiscoverScreen
 import io.github.tomerar.freetvremote.ui.screens.PairScreen
 import io.github.tomerar.freetvremote.ui.screens.RemoteScreen
-import io.github.tomerar.freetvremote.ui.screens.SamsungPairScreen
 import io.github.tomerar.freetvremote.ui.screens.SettingsScreen
 import io.github.tomerar.freetvremote.ui.screens.ShortcutsScreen
 import io.github.tomerar.freetvremote.ui.screens.TvTypeScreen
@@ -38,12 +38,14 @@ internal object Routes {
     const val SHORTCUTS = "shortcuts"
     const val DIAGNOSTICS = "diagnostics"
     const val PAIR = "pair/{host}/{name}?service={service}"
-    const val SAMSUNG_PAIR = "pair-samsung/{host}/{name}"
+    const val CONFIRM_PAIR = "pair-confirm/{platform}/{host}/{name}"
 
     /** The search for one type of TV, or every type when [platform] is `null`. */
     fun discover(platform: TvPlatform?) = "discover" + (platform?.let { "?platform=${it.name}" } ?: "")
 
-    fun samsungPair(host: String, name: String) = "pair-samsung/${Uri.encode(host)}/${Uri.encode(name)}"
+    /** Pairing by confirming on the TV (Samsung, LG). */
+    fun confirmPair(platform: TvPlatform, host: String, name: String) =
+        "pair-confirm/${platform.name}/${Uri.encode(host)}/${Uri.encode(name)}"
 
     fun pair(host: String, name: String, serviceName: String? = null) =
         "pair/${Uri.encode(host)}/${Uri.encode(name)}" + (serviceName?.let { "?service=${Uri.encode(it)}" } ?: "")
@@ -58,7 +60,7 @@ fun AppNav(startOnboarding: Boolean, navController: NavHostController = remember
         navController.navigate(
             when (platform) {
                 TvPlatform.ANDROID_TV -> Routes.pair(host, name, service)
-                TvPlatform.SAMSUNG -> Routes.samsungPair(host, name)
+                TvPlatform.SAMSUNG, TvPlatform.LG_WEBOS -> Routes.confirmPair(platform, host, name)
             },
         )
     }
@@ -107,14 +109,18 @@ fun AppNav(startOnboarding: Boolean, navController: NavHostController = remember
             )
         }
         composable(
-            Routes.SAMSUNG_PAIR,
+            Routes.CONFIRM_PAIR,
             arguments =
                 listOf(
+                    navArgument("platform") { type = NavType.StringType },
                     navArgument("host") { type = NavType.StringType },
                     navArgument("name") { type = NavType.StringType },
                 ),
         ) { entry ->
-            SamsungPairScreen(
+            ConfirmPairScreen(
+                platform =
+                    entry.arguments?.getString("platform")?.let { name -> TvPlatform.entries.firstOrNull { it.name == name } }
+                        ?: TvPlatform.SAMSUNG,
                 host = entry.arguments?.getString("host").orEmpty(),
                 name = entry.arguments?.getString("name").orEmpty(),
                 onBack = { navController.popBackStack() },

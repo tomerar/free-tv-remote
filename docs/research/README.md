@@ -7,7 +7,7 @@ probe**: what to run on a real TV before writing the client, as was done for Sam
 
 | Note | Platform | Verdict | First step |
 | --- | --- | --- | --- |
-| [lg-webos.md](lg-webos.md) | LG webOS | **Go, when an LG TV is available.** Same shape as Samsung, more status. Pairing changed in 2026; we would ship only our own unsigned manifest | P-0 on a real LG TV, ideally one old (webOS ≤ 4) and one new |
+| [lg-webos.md](lg-webos.md) | LG webOS | **Built as a beta in v0.6.0** ([spec](../specs/lg/README.md)); first real-TV run pending. Original verdict: go, when an LG TV is available. Same shape as Samsung, more status. Pairing changed in 2026; we would ship only our own unsigned manifest | P-0 on a real LG TV, ideally one old (webOS ≤ 4) and one new |
 | [hisense-vidaa.md](hisense-vidaa.md) | Hisense VIDAA (also Toshiba and other VIDAA TVs) | **Not now.** Newer TVs need a client certificate that only Hisense's app holds; we can't ship it | P-0 step 3: does the TV accept a connection without a client certificate? |
 | [tv-platforms-landscape.md](tv-platforms-landscape.md) | All systems by brand and market | Android TV + Samsung + LG covers nearly all TVs in Israel. Abroad, Roku (easy, official API) and Fire TV are next | — |
 

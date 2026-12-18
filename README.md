@@ -2,7 +2,8 @@
 
 # Free TV Remote
 
-**Turn your Android phone into a fast, beautiful remote for Android TV, Google TV and Samsung smart TVs.**
+**Turn your Android phone into a fast, beautiful remote for Android TV, Google TV and Samsung smart TVs, with LG
+(webOS) in beta.**
 Free. Open source. No ads, no account, no cloud, no tracking.
 
 [![Latest release](https://img.shields.io/github/v/release/tomerar/free-tv-remote?label=release&color=4fd8c4)](https://github.com/tomerar/free-tv-remote/releases/latest)
@@ -32,14 +33,17 @@ Free. Open source. No ads, no account, no cloud, no tracking.
 > These were hands-on checks, **not** the full hardware checklist, which has not been completed yet (see
 > [TESTING.md](TESTING.md)). Bugs found on other models can be fixed: please report them.
 >
-> **Not supported:** LG (webOS) TVs, and Samsung TVs from before 2016. LG is on the [roadmap](#-roadmap) to
-> investigate, not promised.
+> **🧪 New in v0.6.0, beta: LG (webOS) TVs.** Built to the published protocol and tested end-to-end against a
+> simulated LG TV, but **not yet checked on a real LG TV**. Please try it and
+> [report what happens](../../issues/new?template=device_compatibility.yml).
+>
+> **Not supported:** Samsung TVs from before 2016, LG NetCast TVs (before 2014), Hisense VIDAA and other platforms.
 
 ## ⬇ Download
 
 <div align="center">
 
-### **[Download the latest APK (v0.5.1)](https://github.com/tomerar/free-tv-remote/releases/download/v0.5.1/FreeTVRemote-v0.5.1.apk)**
+### **[Download the latest APK (v0.6.0)](https://github.com/tomerar/free-tv-remote/releases/download/v0.6.0/FreeTVRemote-v0.6.0.apk)**
 
 [All releases](https://github.com/tomerar/free-tv-remote/releases/latest) ·
 [Install guide](docs/INSTALL.md) ·
@@ -60,12 +64,12 @@ Open the file on your Android phone (8.0 or newer), allow *install unknown apps*
 | :--- | :--- |
 | 🎯 **A real remote** | Laid out like a physical TV remote: mute and power, input and menu, a circular D-pad, back / keyboard / home, VOL and CH rockers, play/pause and info, and app keys at the bottom. Haptics and hold-to-repeat |
 | 🔍 **Finds your TV** | Tap *Search for TVs*: a bounded 15-second search with a progress bar, or type the IP address (a Samsung TV is recognised by itself) |
-| 📺 **Android TV and Samsung** | Pick the kind of TV first; each has its own search and pairing. Android TV / Google TV, and Samsung smart TVs from 2016. One app for a home with both |
-| 🔐 **Pair once** | Android TV: enter the 6-character code. Samsung: choose *Allow* on the TV. The TV's certificate is pinned, so nothing can pose as it |
+| 📺 **Android TV, Samsung and LG** | Pick the kind of TV first; each has its own search and pairing. Android TV / Google TV, Samsung smart TVs from 2016, and LG webOS TVs (beta). One app for a home with all of them |
+| 🔐 **Pair once** | Android TV: enter the 6-character code. Samsung: choose *Allow* on the TV. LG: choose *Accept* on the TV. Android TV and Samsung certificates are pinned, so nothing can pose as the TV |
 | 😴 **Sleep timer** | Switch the TV off after any time you choose, with a live countdown, notification, extend and cancel. Never turns an off TV on |
-| 📊 **Live status card** | One line: connection · TV on/off · volume · current app. Tap for model, volume bar, address and more (Samsung TVs report the model and on/off, not volume or app) |
+| 📊 **Live status card** | One line: connection · TV on/off · volume · current app. Tap for model, volume bar, address and more (Samsung TVs report the model and on/off, not volume or app; LG TVs report all of it) |
 | ⌨️ **Type on the TV** | Write on the phone keyboard, send to the TV; your text is kept if sending fails |
-| 🚀 **App keys** | A grid of colored one-tap circles for Netflix, YouTube, Disney+, Prime Video and more, on Android TV and Samsung; on Android TV also your own deep links |
+| 🚀 **App keys** | A grid of colored one-tap circles for Netflix, YouTube, Disney+, Prime Video and more, on Android TV, Samsung and LG; on Android TV also your own deep links |
 | 🎨 **Looks native** | Material You colors from your wallpaper, system light/dark theme, large touch targets |
 | 📺 **Saved and available TVs** | Like Wi-Fi settings: your saved TVs on top (tap to open the remote), new TVs found nearby below. A saved TV that gets a new address is found again by itself |
 | ⚡ **Tile and widget** | Quick Settings tile and home-screen widget for power and volume |
@@ -78,10 +82,11 @@ More detail on every feature: [docs/FEATURES.md](docs/FEATURES.md).
 ## 🚀 Pair in three steps
 
 1. Put the phone and the TV on the **same Wi-Fi** (not a guest network) and switch the TV on. Open the app and pick
-   the kind of TV: **Android TV / Google TV**, **Samsung**, or *I'm not sure*.
+   the kind of TV: **Android TV / Google TV**, **Samsung**, **LG** (beta), or *I'm not sure*.
 2. Tap **Search for TVs** and pick your TV.
    - **Android TV / Google TV:** the TV shows a **6-character code**: type it in the app.
    - **Samsung:** the TV asks whether to allow this phone: choose **Allow** with the TV's own remote.
+   - **LG:** the TV asks whether to accept this phone: choose **Accept** with the TV's own remote.
 3. Done. The app remembers the TV and reconnects by itself next time. Add more TVs of any kind from the title menu.
 
 On Android 17 and newer, Android asks you to allow access to devices on your local network. The app cannot work
@@ -93,7 +98,8 @@ without it.
 | :--- | :--- |
 | **TCL Google TV** + Android phone | ✅ Works (maintainer-tested: pairing, navigation, volume, status) |
 | Other Android TV / Google TV (Sony, Philips, Xiaomi, NVIDIA Shield, Chromecast with Google TV…) | ⏳ Expected to work (same protocol), **not yet tested** |
-| LG webOS TV | ❌ Not supported (different platform and protocol) |
+| **LG** webOS TV, 2014 and newer | 🧪 Beta in v0.6.0: built and tested against a simulated TV, **not yet tested on a real LG TV** |
+| Hisense VIDAA, LG NetCast | ❌ Not supported ([research](docs/research/README.md)) |
 | **Samsung** smart TV, 2016 and newer (Tizen) | ✅ Works (maintainer-tested on a UE65RU7100 and a second Samsung: search, Allow pairing, remote, sleep timer) |
 | Samsung TV from before 2016 | ❌ Not supported (older, different protocols) |
 | iPhone | ❌ Android app only |
@@ -118,8 +124,8 @@ The look will keep evolving; these rules will not. They are written down in
 ## 🛠 Under the hood
 
 Kotlin, Jetpack Compose and **pure-JVM protocol modules**, one per kind of TV (Android TV: Wire/protobuf over TLS;
-Samsung: a WebSocket over TLS), both with certificate pinning and both tested end-to-end against simulated TVs over
-real sockets. The app talks to every TV through one small interface, so a new kind of TV is a new module, not a
+Samsung and LG: JSON over a WebSocket), all tested end-to-end against simulated TVs over
+real sockets, with certificate pinning on Android TV and Samsung. The app talks to every TV through one small interface, so a new kind of TV is a new module, not a
 rewrite. The connection lives in an application-scoped
 controller, never in a screen, so rotation and navigation cannot drop it.
 
@@ -130,8 +136,10 @@ flowchart LR
     RC --> TR{{TvRemote}}
     TR --> RS[Android TV<br/>RemoteSession · TLS :6466]
     TR --> SR[Samsung<br/>SamsungRemote · WSS :8002]
+    TR --> LR[LG webOS<br/>LgRemote · WSS :3001]
     RS --> ATV[(Android TV)]
     SR --> STV[(Samsung TV)]
+    LR --> LTV[(LG TV)]
     VM --> D[Search<br/>mDNS · SSDP]
 ```
 
@@ -162,8 +170,8 @@ build it yourself: [docs/BUILDING.md](docs/BUILDING.md).
 3. A clear message when a key could not be sent while disconnected.
 
 **Exploring**
-- LG (webOS) support. Research done ([docs/research/lg-webos.md](docs/research/lg-webos.md)); next is a probe on a
-  real LG TV. Hisense VIDAA was researched too and is blocked for now
+- LG (webOS): the beta is in v0.6.0 ([spec](docs/specs/lg/README.md)); next is the hardware checklist on a real LG TV
+  and taking it out of beta. Hisense VIDAA was researched too and is blocked for now
   ([docs/research/](docs/research/README.md)).
 - Samsung: switching the TV on (Wake-on-LAN), finding a TV again after its address changed, volume in the status card.
 - F-Droid listing, more translations, a touchpad mode.
@@ -185,13 +193,18 @@ copied from them: [tronikos/androidtvremote2](https://github.com/tronikos/androi
 [dgmltn/Dpad](https://github.com/dgmltn/Dpad). The Samsung client is an independent implementation too; the
 Samsung remote protocol was learned from [xchwarze/samsung-tv-ws-api](https://github.com/xchwarze/samsung-tv-ws-api)
 (LGPL-3.0), the [Home Assistant Samsung TV integration](https://www.home-assistant.io/integrations/samsungtv/) and
-a probe on a real TV, again **for reference only**. Also built with [OkHttp](https://github.com/square/okhttp). Built with Kotlin, Jetpack Compose,
+a probe on a real TV, again **for reference only**. The LG client is an independent implementation as well; the LG
+webOS protocol was learned from [aiowebostv](https://github.com/home-assistant-libs/aiowebostv) (Apache-2.0),
+[lgtv2](https://github.com/hobbyquaker/lgtv2) (MIT), [bscpylgtv](https://github.com/chros73/bscpylgtv) (MIT),
+[PyWebOSTV](https://github.com/supersaiyanmode/PyWebOSTV) and
+[LGWebOSRemote](https://github.com/klattimer/LGWebOSRemote), **for reference only**: no code and no LG-signed
+manifest were copied. Also built with [OkHttp](https://github.com/square/okhttp). Built with Kotlin, Jetpack Compose,
 [Wire](https://github.com/square/wire) and kotlinx.coroutines / serialization.
 
 ## Disclaimer and license
 
 Free TV Remote is an independent project and is **not affiliated with, endorsed by or sponsored by Google** or any
-TV manufacturer, including Samsung. "Android", "Android TV", "Google TV", "Samsung", "Tizen", "Netflix" and other names are trademarks of their respective
+TV manufacturer, including Samsung and LG. "Android", "Android TV", "Google TV", "Samsung", "Tizen", "LG", "webOS", "Netflix" and other names are trademarks of their respective
 owners and are used only to describe compatibility. No third-party logos are included.
 
 Copyright (C) the Free TV Remote contributors. Licensed under the **GNU General Public License v3.0 only**; see

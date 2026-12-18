@@ -7,14 +7,15 @@ import io.github.tomerar.freetvremote.core.KeyCodes
 import io.github.tomerar.freetvremote.core.TvPlatform
 import io.github.tomerar.freetvremote.data.SavedTv
 import io.github.tomerar.freetvremote.data.TvRepository
+import io.github.tomerar.freetvremote.remote.ConfirmPairingCoordinator
+import io.github.tomerar.freetvremote.remote.ConfirmPairingFailure
+import io.github.tomerar.freetvremote.remote.ConfirmPairingState
 import io.github.tomerar.freetvremote.remote.PlatformSessionFactory
 import io.github.tomerar.freetvremote.remote.RemoteController
-import io.github.tomerar.freetvremote.remote.SamsungPairingCoordinator
-import io.github.tomerar.freetvremote.remote.SamsungPairingFailure
-import io.github.tomerar.freetvremote.remote.SamsungPairingState
 import io.github.tomerar.freetvremote.remote.SamsungSessionFactory
 import io.github.tomerar.freetvremote.remote.SessionFactory
 import io.github.tomerar.freetvremote.remote.TvShutdownUseCase
+import io.github.tomerar.freetvremote.remote.toOutcome
 import io.github.tomerar.freetvremote.samsung.testing.FakeSamsungTv
 import io.github.tomerar.freetvremote.security.TokenStore
 import io.github.tomerar.freetvremote.testDataStore
@@ -81,6 +82,7 @@ class SamsungAppIntegrationTest {
                     error("no Android TV here")
                 },
             samsung = samsungFactory,
+            lg = SessionFactory { _, _ -> error("no LG here") },
         )
 
     @Before
@@ -95,12 +97,18 @@ class SamsungAppIntegrationTest {
     }
 
     private fun coordinator() =
-        SamsungPairingCoordinator(scope, repo, tokens, pair = { SamsungPairing(port = tv.port, infoUrl = { tv.infoUrl }).pair(it, 3_000) })
+        ConfirmPairingCoordinator(
+            scope,
+            repo,
+            tokens,
+            TvPlatform.SAMSUNG,
+            pair = { SamsungPairing(port = tv.port, infoUrl = { tv.infoUrl }).pair(it, 3_000).toOutcome() },
+        )
 
     private suspend fun pairedTv(): SavedTv {
         val c = coordinator()
         c.start("Samsung", tv.host)
-        val done = c.state.awaitValue { it is SamsungPairingState.Success } as SamsungPairingState.Success
+        val done = c.state.awaitValue { it is ConfirmPairingState.Success } as ConfirmPairingState.Success
         return done.tv
     }
 
@@ -121,7 +129,7 @@ class SamsungAppIntegrationTest {
         runBlocking {
             tv.allow = FakeSamsungTv.Allow.DENY
             val c = coordinator().also { it.start("Samsung", tv.host) }
-            assertEquals(SamsungPairingState.Failed(SamsungPairingFailure.DENIED), c.state.awaitValue { it is SamsungPairingState.Failed })
+            assertEquals(ConfirmPairingState.Failed(ConfirmPairingFailure.DENIED), c.state.awaitValue { it is ConfirmPairingState.Failed })
             assertTrue(repo.tvs.first().isEmpty())
             assertTrue(tokens.map.isEmpty())
         }

@@ -6,6 +6,7 @@ import androidx.core.content.edit
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import io.github.tomerar.freetvremote.FreeTvRemoteApp
+import io.github.tomerar.freetvremote.core.net.SsdpProbe
 import io.github.tomerar.freetvremote.diagnostics.maskHost
 import io.github.tomerar.freetvremote.samsung.SamsungChannel
 import io.github.tomerar.freetvremote.samsung.SamsungConnectResult
@@ -14,7 +15,6 @@ import io.github.tomerar.freetvremote.samsung.SamsungDeviceInfo
 import io.github.tomerar.freetvremote.samsung.SamsungMessages
 import io.github.tomerar.freetvremote.samsung.SamsungRest
 import io.github.tomerar.freetvremote.samsung.SamsungTls
-import io.github.tomerar.freetvremote.core.net.SsdpProbe
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow

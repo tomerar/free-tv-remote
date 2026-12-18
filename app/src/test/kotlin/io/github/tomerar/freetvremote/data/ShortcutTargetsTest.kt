@@ -11,6 +11,7 @@ import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
@@ -29,7 +30,16 @@ class ShortcutTargetsTest {
         val netflix = AppShortcut.defaults.first { it.id == "netflix" }
         assertEquals("https://www.netflix.com/title", netflix.targetFor(TvPlatform.ANDROID_TV))
         assertEquals("3201907018807", netflix.targetFor(TvPlatform.SAMSUNG))
+        assertEquals("netflix", netflix.targetFor(TvPlatform.LG_WEBOS))
         assertNull(AppShortcut("custom-1", "Mine", "myapp://").targetFor(TvPlatform.SAMSUNG))
+        assertNull(AppShortcut("custom-1", "Mine", "myapp://").targetFor(TvPlatform.LG_WEBOS))
+        assertTrue(
+            "every built-in that opens on Samsung also opens on LG",
+            AppShortcut.defaults.all {
+                it.samsungAppId == null ||
+                    it.lgAppId != null
+            },
+        )
     }
 
     @Test
@@ -47,12 +57,8 @@ class ShortcutTargetsTest {
                     )
                 }
             }
-            assertEquals(
-                "111299001912",
-                repo.all
-                    .first()
-                    .single()
-                    .samsungAppId,
-            )
+            val youtube = repo.all.first().single()
+            assertEquals("111299001912", youtube.samsungAppId)
+            assertEquals("youtube.leanback.v4", youtube.lgAppId)
         }
 }

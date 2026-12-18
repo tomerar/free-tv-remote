@@ -17,15 +17,17 @@ import io.github.tomerar.freetvremote.discovery.DiscoveredTv
 import io.github.tomerar.freetvremote.discovery.KnownTvAction
 import io.github.tomerar.freetvremote.discovery.TvDiscovery
 import io.github.tomerar.freetvremote.discovery.matchKnownTvs
+import io.github.tomerar.freetvremote.lg.LgPort
 import io.github.tomerar.freetvremote.protocol.remote.confirmPinnedTv
+import io.github.tomerar.freetvremote.remote.ConfirmPairingCoordinator
+import io.github.tomerar.freetvremote.remote.ConfirmPairingState
 import io.github.tomerar.freetvremote.remote.KeyGestures
 import io.github.tomerar.freetvremote.remote.KeyboardDraftController
 import io.github.tomerar.freetvremote.remote.PairingCoordinator
 import io.github.tomerar.freetvremote.remote.PairingState
-import io.github.tomerar.freetvremote.remote.SamsungPairingCoordinator
-import io.github.tomerar.freetvremote.remote.SamsungPairingState
 import io.github.tomerar.freetvremote.remote.ShortcutLauncher
 import io.github.tomerar.freetvremote.samsung.SamsungRest
+import io.github.tomerar.freetvremote.security.removeTv
 import io.github.tomerar.freetvremote.timer.SleepTimer
 import io.github.tomerar.freetvremote.timer.SleepTimerLimits
 import io.github.tomerar.freetvremote.timer.SleepTimerResult
@@ -213,6 +215,8 @@ class DiscoverViewModel(
     val platform: TvPlatform? = null,
     /** Asks a typed address whether it is a Samsung TV (its device-info page answers). */
     private val isSamsung: suspend (host: String) -> Boolean = { false },
+    /** Asks a typed address whether it is an LG webOS TV (its remote port 3001 or 3000 is open). */
+    private val isLg: suspend (host: String) -> Boolean = { false },
 ) : ViewModel() {
     constructor(container: AppContainer, platform: TvPlatform?) : this(
         container.discoveryFor(platform),
@@ -223,6 +227,7 @@ class DiscoverViewModel(
         recordAddress = container.tvRepository::updateAddress,
         platform = platform,
         isSamsung = { host -> container.samsungRest.deviceInfo(SamsungRest.infoUrl(host))?.isTv == true },
+        isLg = { host -> LgPort.DEFAULT.any { isPortOpen(host, it.port) } },
     )
 
     private val scan = MutableStateFlow(DiscoverUiState())
@@ -316,8 +321,14 @@ class DiscoverViewModel(
         onOpenRemote: () -> Unit,
     ) {
         viewModelScope.launch {
-            // A typed address with no type picked: a Samsung TV answers its device-info page; anything else is Android TV.
-            val type = found ?: platform ?: if (isSamsung(host)) TvPlatform.SAMSUNG else TvPlatform.ANDROID_TV
+            // A typed address with no type picked: a Samsung TV answers its device-info page, an LG TV has its remote
+            // port open; anything else is Android TV.
+            val type =
+                found ?: platform ?: when {
+                    isSamsung(host) -> TvPlatform.SAMSUNG
+                    isLg(host) -> TvPlatform.LG_WEBOS
+                    else -> TvPlatform.ANDROID_TV
+                }
             val saved = savedTvs.first().firstOrNull { it.host == host && it.platform == type }
             if (saved == null) {
                 onPair(host, name, serviceName, type)
@@ -378,21 +389,23 @@ class PairViewModel(
     }
 }
 
-class SamsungPairViewModel(
+class ConfirmPairViewModel(
     container: AppContainer,
+    val platform: TvPlatform,
     val host: String,
     val name: String,
 ) : ViewModel() {
     private val coordinator =
-        SamsungPairingCoordinator(
+        ConfirmPairingCoordinator(
             viewModelScope,
             container.tvRepository,
             container.tokenStore,
-            pair = { container.samsungPairing.pair(it) },
+            platform,
+            pair = { container.confirmPair(platform, it) },
             log = { container.eventLog.log("Pairing", it) },
         )
 
-    val state: StateFlow<SamsungPairingState> = coordinator.state
+    val state: StateFlow<ConfirmPairingState> = coordinator.state
 
     init {
         coordinator.start(name, host)
@@ -425,7 +438,7 @@ class TvsViewModel(
     fun remove(id: String) {
         viewModelScope.launch {
             container.tvRepository.remove(id)
-            withContext(Dispatchers.IO) { container.tokenStore.remove(id) } // a removed TV keeps no secret
+            withContext(Dispatchers.IO) { container.tokenStore.removeTv(id) } // a removed TV keeps no secret
         }
     }
 }
@@ -484,4 +497,15 @@ inline fun <reified VM : ViewModel> simpleFactory(crossinline create: () -> VM):
     object : androidx.lifecycle.ViewModelProvider.Factory {
         @Suppress("UNCHECKED_CAST")
         override fun <T : ViewModel> create(modelClass: Class<T>): T = create() as T
+    }
+
+/** Whether something accepts a TCP connection at [host]:[port] within [timeoutMs]. */
+internal suspend fun isPortOpen(host: String, port: Int, timeoutMs: Int = 1_500): Boolean =
+    kotlinx.coroutines.withContext(Dispatchers.IO) {
+        try {
+            java.net.Socket().use { it.connect(java.net.InetSocketAddress(host, port), timeoutMs) }
+            true
+        } catch (_: java.io.IOException) {
+            false
+        }
     }

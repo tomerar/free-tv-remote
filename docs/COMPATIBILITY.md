@@ -3,7 +3,8 @@
 ## In one sentence
 
 Free TV Remote works with **Android TV and Google TV devices** and **Samsung smart TVs from 2016 and newer**
-(Tizen, since v0.5.0), with an **Android phone**. It does not work with LG (webOS) TVs.
+(Tizen, since v0.5.0), with an **Android phone**. **LG webOS TVs** are supported as a **beta** since v0.6.0: built and
+tested against a simulated LG TV, not yet on a real one.
 
 ## What has been verified
 
@@ -62,12 +63,22 @@ TV asks every time, set *Access Notification* to *First time only* in its Device
 
 ## LG
 
-LG TVs run **webOS**, with their own protocol. Supporting them would mean another client, its own pairing and quirks,
-and a real TV to test on. That is **not promised**: the Samsung work shows the way (research, a probe on real
-hardware, then the client), and it will be considered when someone with an LG TV can test.
+LG TVs run **webOS**, with their own protocol. Since v0.6.0 the app has a **beta** client for LG's local remote
+protocol (SSAP: JSON over a WebSocket on the TV's port 3001, or 3000 on older TVs): no cloud, no LG account.
 
-The research is done: [research/lg-webos.md](research/lg-webos.md) describes the protocol, what would work, the risks,
-and the probe to run on a real LG TV.
+| | Status |
+| --- | --- |
+| **Models** | webOS TVs, **2014 and newer**. NetCast TVs (2013 and older) use a different protocol and are not supported |
+| **Verified on hardware** | Nothing yet. The client was built from the published protocol ([specs/lg/04-lg-protocol.md](specs/lg/04-lg-protocol.md)) and is tested end-to-end against a simulated LG TV |
+| **Not yet checked on hardware** | Everything: search, pairing with *Accept*, the remote keys, volume, status, text, app keys, switching the TV on with Wake-on-LAN, the sleep timer. The first-run list is in [specs/lg/05-plan.md](specs/lg/05-plan.md); checklist section L will be added to [TESTING.md](../TESTING.md) once it has been run |
+| **Uncertain** | Recent LG firmware (2026) may refuse apps that are not signed by LG; this app does not ship LG's signature, so such TVs may refuse to pair. Some key names (Menu, Settings, Input) and two app ids are best guesses |
+
+What an LG TV needs: the phone and the TV on the **same Wi-Fi network**; the TV must accept the phone once
+(*Accept*). To switch the TV **on** from the app, turn on *Turn on via Wi-Fi* (or *Mobile TV On*) in the TV's
+settings; the app learns the TV's network address on the first connection. Taking LG out of beta is **not promised**
+until it has been checked on real LG TVs.
+
+The research behind it: [research/lg-webos.md](research/lg-webos.md).
 
 ## Hisense (VIDAA)
 

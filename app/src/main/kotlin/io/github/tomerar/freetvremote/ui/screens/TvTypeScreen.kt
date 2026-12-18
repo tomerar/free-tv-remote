@@ -18,6 +18,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.ConnectedTv
+import androidx.compose.material.icons.filled.LiveTv
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Tv
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -95,6 +96,13 @@ internal fun TvTypeContent(onChoose: (TvPlatform?) -> Unit) {
             badge = null,
             onClick = { onChoose(TvPlatform.SAMSUNG) },
         )
+        TypeCard(
+            icon = Icons.Filled.LiveTv,
+            title = stringResource(R.string.type_lg),
+            description = stringResource(R.string.type_lg_desc),
+            badge = stringResource(R.string.type_beta),
+            onClick = { onChoose(TvPlatform.LG_WEBOS) },
+        )
         TextButton(onClick = { onChoose(null) }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
             Icon(Icons.Filled.Search, contentDescription = null, modifier = Modifier.size(18.dp))
             Text(stringResource(R.string.type_unsure), modifier = Modifier.padding(start = 8.dp))
@@ -147,5 +155,6 @@ fun platformLabel(platform: TvPlatform): String =
         when (platform) {
             TvPlatform.ANDROID_TV -> R.string.platform_android
             TvPlatform.SAMSUNG -> R.string.platform_samsung
+            TvPlatform.LG_WEBOS -> R.string.platform_lg
         },
     )

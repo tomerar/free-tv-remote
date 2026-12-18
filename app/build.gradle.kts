@@ -78,8 +78,8 @@ android {
         applicationId = "io.github.tomerar.freetvremote"
         minSdk = 26
         targetSdk = 37
-        versionCode = 17
-        versionName = "0.5.1"
+        versionCode = 18
+        versionName = "0.6.0"
         buildConfigField("String", "GIT_COMMIT", "\"$gitCommit\"")
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -175,6 +175,7 @@ kotlin {
 dependencies {
     implementation(project(":protocol"))
     implementation(project(":protocol-samsung"))
+    implementation(project(":protocol-lg"))
 
     implementation(platform(libs.compose.bom))
     implementation(libs.compose.ui)
@@ -202,6 +203,7 @@ dependencies {
     debugImplementation(libs.compose.ui.test.manifest)
     testImplementation(testFixtures(project(":protocol")))
     testImplementation(testFixtures(project(":protocol-samsung")))
+    testImplementation(testFixtures(project(":protocol-lg")))
 }
 
 detekt {

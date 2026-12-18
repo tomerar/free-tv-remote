@@ -1,0 +1,1 @@
+New, beta: LG webOS TVs. Search, pairing with Accept on the TV, the full remote, volume and status, typing, app keys, the sleep timer, and switching the TV on with Wake-on-LAN. Built and tested against a simulated LG TV, not yet on a real one: please report how it works on yours.
