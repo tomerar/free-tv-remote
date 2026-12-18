@@ -44,7 +44,7 @@ Free. Open source. No ads, no account, no cloud, no tracking.
 
 <div align="center">
 
-### **[Download the latest APK (v0.6.0)](https://github.com/tomerar/free-tv-remote/releases/download/v0.6.0/FreeTVRemote-v0.6.0.apk)**
+### **[Download the latest APK (v0.6.1)](https://github.com/tomerar/free-tv-remote/releases/download/v0.6.1/FreeTVRemote-v0.6.1.apk)**
 
 [All releases](https://github.com/tomerar/free-tv-remote/releases/latest) ·
 [Install guide](docs/INSTALL.md) ·
@@ -124,25 +124,81 @@ The look will keep evolving; these rules will not. They are written down in
 
 ## 🛠 Under the hood
 
-Kotlin, Jetpack Compose and **pure-JVM protocol modules**, one per kind of TV (Android TV: Wire/protobuf over TLS;
-Samsung and LG: JSON over a WebSocket), all tested end-to-end against simulated TVs over
-real sockets, with certificate pinning on Android TV and Samsung. The app talks to every TV through one small interface, so a new kind of TV is a new module, not a
-rewrite. The connection lives in an application-scoped
-controller, never in a screen, so rotation and navigation cannot drop it.
+Kotlin and Jetpack Compose on the phone, and one **pure-JVM protocol module per kind of TV**. The app talks to every
+TV through one small interface, `TvRemote`, so a new kind of TV is a new module, not a rewrite. Everything happens on
+your Wi-Fi, directly between the phone and the TV: no server, no account, no cloud.
+
+### Architecture
 
 ```mermaid
 flowchart LR
-    UI[Compose UI] --> VM[ViewModels]
+    UI[Compose UI<br/>remote · status · pairing] --> VM[ViewModels]
     VM --> RC[RemoteController<br/>application scoped]
-    RC --> TR{{TvRemote}}
+    RC --> F[PlatformSessionFactory<br/>picks the client by TV type]
+    F --> TR{{TvRemote}}
     TR --> RS[Android TV<br/>RemoteSession · TLS :6466]
     TR --> SR[Samsung<br/>SamsungRemote · WSS :8002]
-    TR --> LR[LG webOS<br/>LgRemote · WSS :3001]
+    TR --> LR[LG webOS<br/>LgRemote · WSS :3001 / WS :3000]
     RS --> ATV[(Android TV)]
     SR --> STV[(Samsung TV)]
     LR --> LTV[(LG TV)]
     VM --> D[Search<br/>mDNS · SSDP]
+    F --> K[(Encrypted token store<br/>pins · keys · MACs)]
 ```
+
+| Module | What it holds |
+| :--- | :--- |
+| `remote-core` | The contract every TV implements (`TvRemote`, connection state, TV state, key codes), plus shared SSDP search and Wake-on-LAN |
+| `protocol` | Android TV Remote v2: protobuf (Wire) over TLS, the 6-character pairing, certificate pinning, `FakeTv` |
+| `protocol-samsung` | Samsung Tizen: JSON over a WebSocket on port 8002, *Allow* pairing, certificate pinning, `FakeSamsungTv` |
+| `protocol-lg` | LG webOS (beta): SSAP, JSON over a WebSocket on port 3001 (or 3000), confirm-on-TV pairing, `FakeLgTv` |
+| `app` | Screens, view models, search, saved TVs, encrypted storage, sleep timer, tile, widget, diagnostics |
+
+The connection lives in an application-scoped `RemoteController`, never in a screen, so rotating the phone or moving
+between screens cannot drop it. The remote screen, status card, sleep timer, tile and widget know only `TvRemote`;
+they do not know which kind of TV they are talking to.
+
+### How it works, from search to a key press
+
+```mermaid
+sequenceDiagram
+    actor U as You
+    participant A as App
+    participant T as TV
+    U->>A: Add a TV, pick its kind
+    A->>T: Search on the Wi-Fi (mDNS for Android TV, SSDP for Samsung and LG)
+    T-->>A: Name, model, address
+    U->>A: Pick the TV
+    A->>T: Ask to pair
+    T-->>U: A code (Android TV) or a question (Samsung, LG)
+    U->>T: Type the code in the app, or answer on the TV
+    T-->>A: Paired: a certificate (Android TV), a token (Samsung) or a client key (LG)
+    A->>A: Save it encrypted on the phone
+    A->>T: Connect with it (next time: no question)
+    T-->>A: State: on/off, volume, current app
+    U->>A: Press a key
+    A->>T: The key, in that TV's own language
+```
+
+1. **Search.** Android TVs announce themselves with mDNS; Samsung and LG answer an SSDP question on the local
+   network. You can always type the IP address instead.
+2. **Pair once.** Each TV proves the phone is welcome in its own way, and the app stores the result encrypted with
+   an Android Keystore key, excluded from backups. Android TV and Samsung certificates are pinned, so another device
+   cannot pose as your TV later.
+3. **Connect.** On the next start the app reconnects by itself, with no question on the TV, and keeps the link
+   alive with pings; if an Android TV's address changes, search finds it again.
+4. **Keys and status.** Keys use Android key codes inside the app; each module translates them to its TV (a protobuf
+   key event, a Samsung key name, or an LG button or command). The TV reports its state back to the status card.
+5. **Power.** Off is a command to the TV. On: an Android TV in light standby wakes from the power key; an LG TV
+   wakes with Wake-on-LAN when *Turn on via Wi-Fi* is enabled (the app learns its network address while connected);
+   a Samsung TV cannot be switched on from the app yet.
+
+### Tested without a TV
+
+Each protocol module ships a **simulated TV** (`FakeTv`, `FakeSamsungTv`, `FakeLgTv`) that speaks the real protocol
+over real sockets. Pairing, refusals, dropped connections, keys, text, state and the sleep timer are tested end to
+end against it, and the app's screens are tested with Robolectric. Real TVs are covered by the
+[hardware checklist](TESTING.md).
 
 Read more: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) · design decisions: [DECISIONS.md](DECISIONS.md) ·
 build it yourself: [docs/BUILDING.md](docs/BUILDING.md).

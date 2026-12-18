@@ -1,0 +1,1 @@
+LG (beta) pairing: if the TV's question disappears before you answer, the app now says to try again instead of reporting the TV as unreachable, and it tells you to have the TV's remote ready (the question can vanish after about 10 seconds). First real LG TV run: search, pairing and the remote work.
