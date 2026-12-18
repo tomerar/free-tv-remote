@@ -157,10 +157,26 @@ public class FakeLgTv(
         prompts.incrementAndGet()
         reply(socket, "response", id, buildJsonObject { put("pairingType", "PROMPT") })
         when (prompt) {
-            Prompt.ACCEPT -> accept(socket, id)
-            Prompt.DENY -> error(socket, id, "403 User denied access")
-            Prompt.IGNORE -> Unit
-            Prompt.DROP -> socket.cancel()
+            Prompt.ACCEPT -> {
+                accept(socket, id)
+            }
+
+            Prompt.DENY -> {
+                error(socket, id, "403 User denied access")
+            }
+
+            Prompt.IGNORE -> {
+                Unit
+            }
+
+            Prompt.DROP -> {
+                // Like a real TV: the question stays up a moment, then the connection breaks. Cancelling at once
+                // could discard the question before it is sent.
+                Thread {
+                    Thread.sleep(DROP_AFTER_MS)
+                    socket.cancel()
+                }.apply { isDaemon = true }.start()
+            }
         }
     }
 
@@ -356,5 +372,6 @@ public class FakeLgTv(
         const val BUTTON_PATH = "/resources/test/netinput.pointer.sock"
         const val NOT_FOUND = 404
         const val GOING_AWAY = 1001
+        const val DROP_AFTER_MS = 200L
     }
 }
