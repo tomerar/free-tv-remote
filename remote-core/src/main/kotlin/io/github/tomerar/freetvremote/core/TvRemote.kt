@@ -8,6 +8,7 @@ import kotlinx.serialization.Serializable
 public enum class TvPlatform {
     ANDROID_TV,
     SAMSUNG,
+    LG_WEBOS,
 }
 
 /** A key tap, or the start / end of a hold (the TV then repeats or long-presses by itself). */

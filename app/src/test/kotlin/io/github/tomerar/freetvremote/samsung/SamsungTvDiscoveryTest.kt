@@ -1,6 +1,7 @@
 package io.github.tomerar.freetvremote.samsung
 
 import io.github.tomerar.freetvremote.core.TvPlatform
+import io.github.tomerar.freetvremote.core.net.SsdpResponse
 import io.github.tomerar.freetvremote.discovery.SamsungTvDiscovery
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking

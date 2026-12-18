@@ -21,12 +21,15 @@ dependencies {
     api(libs.coroutines.core)
     // Only for @Serializable on TvPlatform (stored with each saved TV).
     implementation(libs.serialization.json)
+
+    testImplementation(libs.junit)
+    testImplementation(libs.coroutines.test)
 }
 
 detekt {
     buildUponDefaultConfig = true
     config.setFrom(rootProject.file("config/detekt/detekt.yml"))
-    source.setFrom("src/main/kotlin")
+    source.setFrom("src/main/kotlin", "src/test/kotlin")
 }
 
 ktlint {

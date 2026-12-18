@@ -3,8 +3,8 @@ package io.github.tomerar.freetvremote.discovery
 import io.github.tomerar.freetvremote.core.TvPlatform
 import io.github.tomerar.freetvremote.samsung.SamsungConnector
 import io.github.tomerar.freetvremote.samsung.SamsungDeviceInfo
-import io.github.tomerar.freetvremote.samsung.SsdpProbe
-import io.github.tomerar.freetvremote.samsung.SsdpResponse
+import io.github.tomerar.freetvremote.core.net.SsdpProbe
+import io.github.tomerar.freetvremote.core.net.SsdpResponse
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow

@@ -1,5 +1,6 @@
 package io.github.tomerar.freetvremote.samsung
 
+import io.github.tomerar.freetvremote.core.net.SsdpProbe
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive

@@ -14,7 +14,7 @@ import io.github.tomerar.freetvremote.samsung.SamsungDeviceInfo
 import io.github.tomerar.freetvremote.samsung.SamsungMessages
 import io.github.tomerar.freetvremote.samsung.SamsungRest
 import io.github.tomerar.freetvremote.samsung.SamsungTls
-import io.github.tomerar.freetvremote.samsung.SsdpProbe
+import io.github.tomerar.freetvremote.core.net.SsdpProbe
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow

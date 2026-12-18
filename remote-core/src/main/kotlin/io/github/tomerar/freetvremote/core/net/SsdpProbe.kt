@@ -1,4 +1,4 @@
-package io.github.tomerar.freetvremote.samsung
+package io.github.tomerar.freetvremote.core.net
 
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
